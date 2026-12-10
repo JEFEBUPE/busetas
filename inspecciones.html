@@ -617,7 +617,7 @@ let ultimaGuardada = null;     // para ofrecer el PDF después de guardar
 const nombreYo = () => (acceso && acceso.nombres && acceso.nombres[yo.email]) || (yo && yo.displayName) || (yo ? usuarioDe(yo.email) : '');
 const placas = () => (acceso && acceso.placas && acceso.placas.length) ? acceso.placas : PLACAS_DEF;
 const TABS = {
-  admin:    [['nueva','Nueva'],['hist','Historial'],['inf','Informe del mes'],['reg','Registro de cambios'],['acc','Accesos']],
+  admin:    [['nueva','Nueva'],['hist','Historial'],['inf','Informe del mes'],['reg','Registro de cambios'],['imp','📥 Subir anteriores'],['acc','Accesos']],
   lector:   [['hist','Historial'],['inf','Informe del mes'],['reg','Registro de cambios']],
   conductor:[['nueva','Nueva inspección'],['hist','Mis inspecciones']]
 };
@@ -700,7 +700,7 @@ function irA(t){
   tab = t; editando = (t === 'nueva') ? editando : null;
   $('tabs').style.display = 'flex';
   $('tabs').innerHTML = TABS[rol].map(([k, txt]) => `<button class="${k===tab?'on':''}" data-act="tab" data-tab="${k}">${txt}</button>`).join('');
-  $('main').className = (t === 'inf' || t === 'reg' || t === 'acc') ? 'ancho' : '';
+  $('main').className = (t === 'inf' || t === 'reg' || t === 'acc' || t === 'imp') ? 'ancho' : '';
   $('foot').style.display = t === 'nueva' ? 'block' : 'none';
   if (t === 'hist' || t === 'inf') suscribirMes(mesSel);
   render(); window.scrollTo(0, 0);
@@ -711,6 +711,7 @@ function render(){
   if (tab === 'inf') return vistaInforme();
   if (tab === 'reg') return vistaRegistro();
   if (tab === 'acc') return vistaAccesos();
+  if (tab === 'imp') return vistaImportar();
 }
 
 /* ===================== Formulario (nueva / corregir) ===================== */
@@ -875,7 +876,7 @@ async function verInsp(id){
     <div class="bus-h" style="margin-bottom:8px"><div><span class="placa">${esc(x.placa)}</span> <b>${fCorta(x.fecha)}</b></div><button class="btn sm" data-act="cerrar">Cerrar ✕</button></div>
     <div class="card"><div class="tag ${RES_TAG[x.resultado]}" style="font-size:13px">${RES_TXT[x.resultado]}</div>
     <table class="det" style="margin-top:8px"><tr><td>Conductor</td><td><b>${esc(x.conductor)}</b></td></tr><tr><td>Kilometraje</td><td><b>${NF.format(x.km)} km</b></td></tr>
-    <tr><td>Registrada por</td><td>${esc(usuarioDe(x.creadoPor || ''))} · ${fechaHora(x.creadoEn)}</td></tr>
+    <tr><td>Registrada por</td><td>${esc(usuarioDe(x.creadoPor || ''))} · ${fechaHora(x.creadoEn)}${x.importado ? `<br><span class="tag bl">Subida desde PDF</span> ${esc(x.archivo || '')}` : ''}</td></tr>
     ${x.ediciones ? `<tr><td>Correcciones</td><td>${x.ediciones} (última ${fechaHora(x.editadoEn)} por ${esc(usuarioDe(x.editadoPor || ''))})</td></tr>` : ''}</table></div>
     <div class="card"><table><thead><tr><th>Ítem</th><th>Estado</th><th>Novedad</th></tr></thead><tbody>
     ${(x.items || []).map(i => `<tr><td>${esc(i.n)}${i.c ? ' <span class="tag no" style="font-size:9px">CRÍTICO</span>' : ''}</td><td>${i.v === 'M' ? '<span class="tag no">Mal</span>' : '<span class="tag ok">Bien</span>'}</td><td>${esc(i.o || '')}</td></tr>`).join('')}</tbody></table>
@@ -893,7 +894,7 @@ async function verCambios(id){
   try {
     const s = await getDocs(query(collection(fs, 'registro'), where('inspId', '==', id)));
     const l = s.docs.map(d => d.data()).sort((a, b) => (ms(a.en) || 0) - (ms(b.en) || 0));
-    box.innerHTML = `<div class="card" style="margin-top:10px"><h2>Registro de cambios</h2>${l.map(r => `<div style="padding:6px 0;border-top:1px solid #eef1f3"><b>${r.accion === 'creada' ? '🆕 Creada' : r.accion === 'editada' ? '✏️ Corregida' : '🗑 Borrada'}</b> · ${fechaHora(r.en)} · ${esc(r.nombre || usuarioDe(r.por))}${(r.cambios || []).length ? `<ul style="margin:4px 0 0 18px;padding:0;font-size:13px">${r.cambios.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</div>`).join('') || '<p class="hint">Sin registros.</p>'}</div>`;
+    box.innerHTML = `<div class="card" style="margin-top:10px"><h2>Registro de cambios</h2>${l.map(r => `<div style="padding:6px 0;border-top:1px solid #eef1f3"><b>${{creada:'🆕 Creada', importada:'📥 Subida desde PDF', editada:'✏️ Corregida', borrada:'🗑 Borrada'}[r.accion] || r.accion}</b> · ${fechaHora(r.en)} · ${esc(r.nombre || usuarioDe(r.por))}${(r.cambios || []).length ? `<ul style="margin:4px 0 0 18px;padding:0;font-size:13px">${r.cambios.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</div>`).join('') || '<p class="hint">Sin registros.</p>'}</div>`;
   } catch (e){ box.innerHTML = `<p class="hint">No se pudo leer el registro (${esc(e.code)}).</p>`; }
 }
 async function borrar(id){
@@ -1050,11 +1051,126 @@ async function vistaRegistro(){
     const s = await getDocs(query(collection(fs, 'registro'), where('fecha', '>=', mesSel + '-01'), where('fecha', '<=', mesSel + '-31')));
     let l = s.docs.map(d => d.data()).filter(r => !placaSel || r.placa === placaSel).sort((a, b) => (ms(b.en) || 9e15) - (ms(a.en) || 9e15));
     const solo = $('soloCorr') ? $('soloCorr').checked : true;
-    const nEd = l.filter(r => r.accion !== 'creada').length;
-    $('regBox').innerHTML = `<div class="bus-h"><h2 style="margin:0">${mesLabel(mesSel)} · ${nEd} correcciones/borrados · ${l.length - nEd} creadas</h2><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="soloCorr" style="width:auto" ${solo ? 'checked' : ''}> Solo correcciones</label></div>
+    const esCorr = r => r.accion === 'editada' || r.accion === 'borrada', nEd = l.filter(esCorr).length;
+    $('regBox').innerHTML = `<div class="bus-h"><h2 style="margin:0">${mesLabel(mesSel)} · ${nEd} correcciones/borrados · ${l.length - nEd} creadas o subidas</h2><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="soloCorr" style="width:auto" ${solo ? 'checked' : ''}> Solo correcciones</label></div>
       <div class="tw"><table style="margin-top:8px"><thead><tr><th>Cuándo</th><th>Quién</th><th>Inspección</th><th>Acción</th><th>Cambios</th></tr></thead><tbody>
-      ${l.filter(r => !solo || r.accion !== 'creada').map(r => `<tr><td>${fechaHora(r.en)}</td><td>${esc(r.nombre || usuarioDe(r.por))}</td><td><span class="placa">${esc(r.placa)}</span> ${fCorta(r.fecha)}</td><td>${r.accion === 'creada' ? '<span class="tag gr">Creada</span>' : r.accion === 'editada' ? '<span class="tag nov">Corregida</span>' : '<span class="tag no">Borrada</span>'}</td><td>${(r.cambios || []).map(esc).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Sin registros.</td></tr>'}</tbody></table></div>`;
+      ${l.filter(r => !solo || esCorr(r)).map(r => `<tr><td>${fechaHora(r.en)}</td><td>${esc(r.nombre || usuarioDe(r.por))}</td><td><span class="placa">${esc(r.placa)}</span> ${fCorta(r.fecha)}</td><td>${{creada:'<span class="tag gr">Creada</span>', importada:'<span class="tag bl">Subida PDF</span>', editada:'<span class="tag nov">Corregida</span>', borrada:'<span class="tag no">Borrada</span>'}[r.accion] || esc(r.accion)}</td><td>${(r.cambios || []).map(esc).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Sin registros.</td></tr>'}</tbody></table></div>`;
   } catch (e){ $('regBox').innerHTML = `<p class="hint">No se pudo leer el registro (${esc(e.code || e.message)}).</p>`; }
+}
+
+
+/* ===================== Subir inspecciones anteriores (PDF de la app) ===================== */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsP = null, impLista = [], impOcupado = false;
+function cargarPdfJs(){
+  return pdfjsP ||= new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
+    sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); };
+    sc.onerror = () => { pdfjsP = null; rej(new Error('No se pudo cargar el lector de PDF. Revise la conexión a internet.')); };
+    document.head.appendChild(sc); });
+}
+async function leerPDF(file){
+  const pdfjs = await cargarPdfJs(), MM = 72 / 25.4;
+  const pdf = await pdfjs.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+  const paginas = [];
+  for (let n = 1; n <= Math.min(pdf.numPages, 3); n++){ const pg = await pdf.getPage(n), tc = await pg.getTextContent();
+    paginas.push({pg, it: tc.items.filter(t => t.str && t.str.trim()).map(t => ({s: t.str.trim(), x: t.transform[4], y: t.transform[5]}))}); }
+  const it = paginas[0].it;
+  if (!it.some(t => /INSPECCI[ÓO]N DIARIA/i.test(t.s))) throw new Error('No es un PDF de la app de inspección');
+  const misma = (a, b) => Math.abs(a.y - b.y) < 3;
+  const valorDe = lab => { const l = it.find(t => t.s === lab); if (!l) return ''; const r = it.filter(t => misma(t, l) && t.x > l.x + 5).sort((a, b) => a.x - b.x)[0]; return r ? r.s : ''; };
+  const placa = valorDe('Placa').toUpperCase().replace(/[\s-]/g, ''), fTxt = valorDe('Fecha'), conductor = valorDe('Conductor'), km = parseInt(valorDe('Kilometraje').replace(/\D/g, ''), 10);
+  const fm = fTxt.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/), fecha = fm ? `${fm[3]}-${z(fm[2])}-${z(fm[1])}` : '';
+  const hB = it.find(t => t.s === 'Bien'), hM = it.find(t => t.s === 'Mal'), hN = it.find(t => t.s === 'Novedad');
+  const err = [];
+  if (!placa) err.push('sin placa'); if (!fecha) err.push('sin fecha'); if (!(km > 0)) err.push('sin kilometraje');
+  if (!hB || !hM) throw new Error('No se encontró la tabla de ítems');
+  const filas = [];
+  SECS.forEach(S => S.i.forEach(([n, c]) => { const t = it.find(z => z.y < hB.y && z.x < hB.x - 5 && (z.s === n || (z.s.length >= 8 && n.startsWith(z.s))));
+    if (t) filas.push({s: S.t, n, c, y: t.y, v: null, o: []}); else err.push('falta ítem ' + n); }));
+  const filaDe = y => { let best = null; filas.forEach(f => { const d = f.y - y; if (d >= -2.5 && (!best || d < best.y - y)) best = f; }); return best; };
+  it.filter(t => t.s === 'X' && t.y < hB.y).forEach(t => { const f = filaDe(t.y); if (f) f.v = Math.abs(t.x - hB.x) < Math.abs(t.x - hM.x) ? 'B' : 'M'; });
+  if (hN) it.filter(t => t.y < hN.y - 2 && t.x >= hN.x - 3 && t.s !== 'X').forEach(t => { const f = filaDe(t.y); if (f) f.o.push(t.s); });
+  filas.forEach(f => { if (!f.v) err.push('sin marcar: ' + f.n); });
+  const items = filas.map(f => ({s: f.s, n: f.n, c: f.c, v: f.v, o: f.v === 'M' ? f.o.join(' ') : ''}));
+  // Observaciones y firma (pueden quedar en la página 2)
+  let obs = '', firma = '', fw = 0, fh = 0;
+  for (const P of paginas){
+    const ob = P.it.find(t => t.s.startsWith('Observaciones:')), fl = P.it.find(t => t.s === 'Firma del conductor');
+    if (ob) obs = [ob, ...P.it.filter(t => t.y < ob.y - 1 && t.y > ob.y - 40 && Math.abs(t.x - ob.x) < 2 && (!fl || t.y > fl.y + 30 * MM) && t.s !== 'Firma del conductor')].map(t => t.s).join(' ').replace(/^Observaciones:\s*/, '');
+    if (fl && !firma){
+      const vp = P.pg.getViewport({scale: 2.5}), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+      await P.pg.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+      const r = vp.convertToViewportRectangle([fl.x + 1 * MM, fl.y + 6 * MM, fl.x + 79 * MM, fl.y + 32 * MM]);
+      const x0 = Math.min(r[0], r[2]), y0 = Math.min(r[1], r[3]), w = Math.abs(r[2] - r[0]), h = Math.abs(r[3] - r[1]);
+      const k = Math.min(1, 600 / w), c2 = document.createElement('canvas'); c2.width = Math.round(w * k); c2.height = Math.round(h * k);
+      const g = c2.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c2.width, c2.height); g.drawImage(cv, x0, y0, w, h, 0, 0, c2.width, c2.height);
+      firma = c2.toDataURL('image/png'); fw = c2.width; fh = c2.height;
+    }
+  }
+  const mal = items.filter(i => i.v === 'M'), crit = mal.filter(i => i.c).length;
+  return {archivo: file.name, placa, fecha, dia: fecha ? diaDe(fecha) : 0, conductor, km, items, obs, firma, fw, fh, mal: mal.map(i => i.n), crit,
+    resultado: crit ? 'NO_APTO' : mal.length ? 'NOVEDADES' : 'APTO', errores: err};
+}
+async function procesarPDFs(files){
+  impLista = []; impOcupado = true;
+  const n = files.length; let i = 0;
+  for (const f of files){ i++; $('impRes').innerHTML = `<div class="card empty">Leyendo ${i} de ${n}: ${esc(f.name)}…</div>`;
+    try { const d = await leerPDF(f); impLista.push({...d, sel: !d.errores.length}); }
+    catch (e){ impLista.push({archivo: f.name, errores: [e.message || String(e)], sel: false}); } }
+  // ¿Ya están en la base de datos?
+  const fechas = impLista.filter(x => x.fecha).map(x => x.fecha).sort();
+  if (fechas.length){ try {
+    const s = await getDocs(query(collection(fs, 'inspecciones'), where('fecha', '>=', fechas[0]), where('fecha', '<=', fechas[fechas.length - 1])));
+    const ya = s.docs.map(d => d.data());
+    impLista.forEach(x => { if (!x.fecha) return;
+      if (ya.some(y => y.placa === x.placa && y.fecha === x.fecha && y.km === x.km)){ x.estado = 'existe'; x.sel = false; }
+      else if (ya.some(y => y.placa === x.placa && y.fecha === x.fecha)) x.estado = 'mismoDia'; });
+  } catch (e){ console.warn(e); } }
+  // repetidos dentro de los mismos archivos
+  impLista.forEach((x, k) => { if (x.fecha && impLista.slice(0, k).some(y => y.placa === x.placa && y.fecha === x.fecha && y.km === x.km)){ x.estado = 'repetido'; x.sel = false; } });
+  impLista.sort((a, b) => (a.fecha || '9').localeCompare(b.fecha || '9') || (a.placa || '').localeCompare(b.placa || ''));
+  impOcupado = false; pintarImport();
+}
+function pintarImport(){
+  const box = $('impRes'); if (!box) return;
+  if (!impLista.length){ box.innerHTML = ''; return; }
+  const nSel = impLista.filter(x => x.sel).length;
+  const est = x => x.subida ? '<span class="tag ok">✓ Subida</span>' : x.errores && x.errores.length && !x.placa ? `<span class="tag no">No se pudo leer</span><div class="hint b">${esc(x.errores.join(', '))}</div>`
+    : x.estado === 'existe' ? '<span class="tag gr">Ya estaba guardada</span>' : x.estado === 'repetido' ? '<span class="tag gr">Archivo repetido</span>'
+    : x.errores.length ? `<span class="tag nov">Revisar</span><div class="hint w">${esc(x.errores.join(', '))}</div>` : x.estado === 'mismoDia' ? '<span class="tag nov">Ya hay otra de ese día</span>' : '<span class="tag ok">Lista</span>';
+  box.innerHTML = `<div class="card"><div class="bus-h"><h2 style="margin:0">${impLista.length} archivo(s) leído(s)</h2>
+      <button class="btn pri" data-act="imp-subir" ${nSel && !impOcupado ? '' : 'disabled'}>⤒ Subir ${nSel} inspección(es)</button></div>
+    <div class="tw"><table style="margin-top:8px"><thead><tr><th></th><th>Placa</th><th>Fecha</th><th>Conductor</th><th class="n">Km</th><th>Resultado</th><th>Novedades</th><th>Firma</th><th>Estado</th></tr></thead><tbody>
+    ${impLista.map((x, k) => `<tr><td><input type="checkbox" class="impChk" data-k="${k}" style="width:auto" ${x.sel ? 'checked' : ''} ${!x.placa || x.subida || (x.errores.length && x.errores.some(e => /falta ítem|sin marcar|sin placa|sin fecha|sin kilometraje/.test(e))) ? 'disabled' : ''}></td>
+      <td>${x.placa ? `<span class="placa">${esc(x.placa)}</span>` : '—'}${x.placa && !placas().includes(x.placa) ? '<div class="hint w">no está en la lista</div>' : ''}</td><td>${fCorta(x.fecha || '')}</td><td>${esc(x.conductor || '')}</td>
+      <td class="n">${x.km ? NF.format(x.km) : ''}</td><td>${x.resultado ? `<span class="tag ${RES_TAG[x.resultado]}">${RES_CORTO[x.resultado]}</span>` : ''}</td>
+      <td style="font-size:12.5px">${(x.items || []).filter(i => i.v === 'M').map(i => `${esc(i.n)}: ${esc(i.o)}`).join('<br>')}${x.obs ? `<br><i>${esc(x.obs)}</i>` : ''}</td>
+      <td>${x.firma ? `<img src="${x.firma}" style="height:34px;max-width:110px;border:1px solid #e3e7ea;border-radius:4px;background:#fff">` : '—'}</td>
+      <td>${est(x)}<div class="hint" style="font-size:11px">${esc(x.archivo)}</div></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+function vistaImportar(){
+  $('main').innerHTML = `<div class="card"><h2>Subir inspecciones anteriores</h2>
+    <p>Suba los <b>PDF que generaba la app de inspección</b> (los que se enviaban por WhatsApp). Puede escoger <b>varios a la vez</b>.</p>
+    <p class="hint">La app lee de cada PDF la placa, la fecha, el conductor, el kilometraje, cada ítem (Bien / Mal y su novedad), las observaciones y la firma. Antes de subir le muestra lo que leyó para que lo revise; las que ya estaban guardadas no se repiten.</p>
+    <label class="btn pri" style="margin-top:6px">📄 Elegir PDF de inspecciones<input type="file" id="impFiles" accept="application/pdf,.pdf" multiple hidden></label>
+    <p class="hint" style="margin-top:12px">¿No tiene el PDF de alguna? Regístrela en <b>Nueva</b>: como administrador puede cambiar la <b>fecha</b>.</p></div><div id="impRes"></div>`;
+  pintarImport();
+}
+async function subirImport(){
+  const sel = impLista.filter(x => x.sel && !x.subida); if (!sel.length) return;
+  if (!confirm(`¿Subir ${sel.length} inspección(es) al historial?`)) return;
+  impOcupado = true; let ok = 0, fallo = 0; const email = norm(yo.email);
+  for (const x of sel){
+    $('impRes').querySelector('[data-act="imp-subir"]').textContent = `Subiendo ${ok + fallo + 1} de ${sel.length}…`;
+    const b = writeBatch(fs), ref = doc(collection(fs, 'inspecciones')), logRef = doc(collection(fs, 'registro'));
+    const d = {placa: x.placa, km: x.km, conductor: x.conductor, fecha: x.fecha, dia: x.dia, obs: x.obs || '', items: x.items, resultado: x.resultado, mal: x.mal, crit: x.crit, firma: x.firma || '', fw: x.fw || 0, fh: x.fh || 0};
+    b.set(ref, {...d, creadoPor: email, creadoNombre: nombreYo(), creadoEn: serverTimestamp(), ediciones: 0, ultimoRegistro: logRef.id, importado: true, archivo: x.archivo});
+    b.set(logRef, {inspId: ref.id, accion: 'importada', por: email, nombre: nombreYo(), en: serverTimestamp(), placa: x.placa, fecha: x.fecha, cambios: [`Subida desde ${x.archivo} · ${x.conductor} · ${NF.format(x.km)} km · ${RES_CORTO[x.resultado]}`]});
+    try { await Promise.race([b.commit(), new Promise((_, rj) => setTimeout(() => rj(new Error('sin conexión')), 15000))]); x.subida = true; x.sel = false; ok++; }
+    catch (e){ fallo++; x.errores = [...(x.errores || []), 'no se pudo subir: ' + (e.code || e.message)]; }
+  }
+  impOcupado = false; pintarImport();
+  toast(`${ok} inspección(es) subidas${fallo ? `, ${fallo} con error` : ''}. Ya aparecen en Historial e Informe del mes.`, 6000);
 }
 
 /* ===================== Accesos (administrador) ===================== */
@@ -1120,6 +1236,7 @@ document.addEventListener('click', e => {
     case 'pdf': { const x = listaMes.find(y => y.id === el.dataset.id) || recientes.find(y => y.id === el.dataset.id); compartirPDF(pdfInsp(x)); break; }
     case 'pdf-ultima': compartirPDF(pdfInsp(ultimaGuardada)); break;
     case 'pdf-inf': pdfInforme(el.dataset.placa); break;
+    case 'imp-subir': subirImport(); break;
     case 'quitar': { const l = el.dataset.lista, em = el.dataset.email; if (!confirm(`¿Quitarle el acceso a ${usuarioDe(em)}?`)) return; acceso[l] = acceso[l].filter(x => x !== em); guardarAcceso('Acceso quitado'); break; }
     case 'crear-cond': crearConductor(); break;
     case 'agregar-lector': { const em = norm($('lEmail').value), nom = $('lNom').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast('Escriba un correo válido'); return; } if (!acceso.lectores.includes(em)) acceso.lectores.push(em); if (nom) acceso.nombres[em] = nom; guardarAcceso('Agregado en solo lectura'); break; }
@@ -1131,6 +1248,8 @@ document.addEventListener('change', e => {
   if (e.target.id === 'fMes' && e.target.value){ mesSel = e.target.value; suscribirMes(mesSel); render(); }
   if (e.target.id === 'fPlaca'){ placaSel = e.target.value; render(); }
   if (e.target.id === 'soloCorr') vistaRegistro();
+  if (e.target.id === 'impFiles' && e.target.files.length) procesarPDFs([...e.target.files]);
+  if (e.target.classList.contains('impChk')){ impLista[+e.target.dataset.k].sel = e.target.checked; pintarImport(); }
 });
 $('bGuardar').addEventListener('click', guardar);
 </script>
