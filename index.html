@@ -1,0 +1,1514 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas Busetas JB</title>
+<meta name="theme-color" content="#1d2a24">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f3f0e8; --card:#fffdf8; --ink:#1d2a24; --muted:#6b7068; --line:#e1dccf; --soft:#ece7da;
+  --accent:#1f6b47; --accent-soft:#e1efe6; --warn:#b45309; --warn-soft:#fdf0dc; --bad:#b42318; --bad-soft:#fbe5e2;
+  --blue:#24527a; --blue-soft:#e3ecf5; --gold:#c9a227;
+  --s1:#2a78d6; --s2:#eb6834;
+  --r:12px; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#f6f3ea}
+.top-in{max-width:1180px;margin:0 auto;padding:9px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px;font-size:17px;margin-right:auto;display:flex;align-items:center;gap:9px}
+.brand small{font-weight:400;opacity:.65;font-size:12px}
+.mesnav{display:flex;align-items:center;gap:4px}
+.mesnav input{background:#2c3b34;border:1px solid #3d4f46;color:#fff;border-radius:8px;padding:5px 8px;color-scheme:dark}
+.mesnav button,.hbtn{background:#2c3b34;border:1px solid #3d4f46;color:#fff;border-radius:8px;height:32px;cursor:pointer;padding:0 10px;white-space:nowrap}
+.mesnav button{width:32px;padding:0}
+.hbtn.on{background:#7fd1a2;color:#10291c;border-color:#7fd1a2;font-weight:600}
+nav.tabs{max-width:1180px;margin:0 auto;padding:0 10px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:0;color:#cfd6cf;padding:9px 12px 10px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-weight:500}
+nav.tabs button.on{color:#fff;border-bottom-color:#7fd1a2}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 80px}
+h2{font-size:20px;margin:4px 0 12px}
+h3{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px} .right{text-align:right} .nowrap{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.kpi .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi.good .v{color:var(--accent)} .kpi.bad .v{color:var(--bad)}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn:hover{border-color:#bdb6a5}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.warn{color:var(--bad);border-color:#efc2bc}
+.btn.sm{padding:4px 9px;font-size:13px;border-radius:7px}
+.btn.ghost{background:transparent}
+.chip{border:1px dashed #c9c1ad;background:transparent;border-radius:20px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.chip:hover{color:var(--ink);border-color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-style:solid;border-color:var(--ink)}
+.chip.solid{border-style:solid;color:var(--accent);border-color:#9ccbb0}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+label.f > span{text-transform:uppercase;letter-spacing:.3px;font-size:11px}
+input.i,select.i,textarea.i{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;min-width:0;width:100%;color:var(--ink);font-size:14.5px}
+input.i:focus,select.i:focus,textarea.i:focus{outline:2px solid #9ad0b1;border-color:var(--accent)}
+input.i:disabled{background:var(--soft);color:var(--muted)}
+input.num{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);text-align:left;font-weight:600;background:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:var(--soft);color:var(--muted);font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.tag.g{background:var(--accent-soft);color:var(--accent)} .tag.w{background:var(--warn-soft);color:var(--warn)} .tag.b{background:var(--bad-soft);color:var(--bad)} .tag.bl{background:var(--blue-soft);color:var(--blue)}
+.bus{border-left:5px solid var(--accent)}
+.bus.tercero{border-left-color:var(--blue)} .bus.sociedad{border-left-color:var(--warn)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.placa{font-family:var(--mono);font-weight:700;background:#f5d547;color:#1b1b1b;border:2px solid #1b1b1b;border-radius:6px;padding:1px 8px;letter-spacing:1px;font-size:14px;display:inline-block}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px}
+.tot div{background:var(--soft);border-radius:9px;padding:8px 10px}
+.tot div b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.tot div span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.tot .hl{background:var(--accent-soft)} .tot .hl b{color:var(--accent)}
+.tot .neg b{color:var(--bad)}
+.explain{font-size:12.5px;color:var(--muted);margin-top:6px}
+.ed td{padding:4px 5px}
+.ed input.i,.ed select.i{padding:5px 7px;font-size:14px}
+.x{border:0;background:none;color:#a39d8f;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px}
+.x:hover{color:var(--bad)}
+.empty{text-align:center;padding:36px 16px}
+.banner{background:var(--warn-soft);border:1px solid #f1cf9b;color:#7a3e06;border-radius:10px;padding:9px 12px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.info{background:var(--blue-soft);border-color:#c6d6e8;color:#1c3f5f}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:860px){.split{grid-template-columns:1fr !important}}
+.li{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.li:hover,tr.li:hover td{background:var(--soft)}
+.li.on,tr.li.on td{background:var(--accent-soft)}
+tr.li{display:table-row}
+.box{background:#f7f4ec;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.formula{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:13px}
+.formula span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-variant-numeric:tabular-nums}
+.formula .eq{background:var(--blue-soft);border-color:#c6d6e8}
+.formula .res{background:var(--accent-soft);border-color:#b7d9c4;color:var(--accent)}
+tr.virt td{background:#faf8f2;font-size:13.5px;color:#4b514c}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{display:flex;gap:9px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:14px;align-items:flex-start}
+.checks li:last-child{border-bottom:0}
+.checks .ic{flex:0 0 22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.ic.ok{background:var(--accent-soft);color:var(--accent)} .ic.w{background:var(--warn-soft);color:var(--warn)} .ic.b{background:var(--bad-soft);color:var(--bad)} .ic.i{background:var(--blue-soft);color:var(--blue)}
+.paso{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;margin-right:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:30px;font-size:14px;transition:transform .25s;z-index:100;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(20,25,22,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
+.modal-box{background:var(--bg);border-radius:14px;max-width:820px;width:100%;padding:14px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.doc-scroll{overflow-x:auto;background:#d9d4c7;border-radius:10px;padding:12px}
+/* Gráficas */
+.chart{overflow-x:auto}
+.chart svg text{font-size:11px;fill:#6b7068}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#1d2a24;color:#fff;font-size:12.5px;padding:6px 9px;border-radius:7px;white-space:pre;display:none;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.hb{display:grid;grid-template-columns:minmax(110px,180px) 1fr auto;gap:6px 10px;align-items:center;font-size:13.5px}
+.hb .bar{height:14px;border-radius:0 4px 4px 0;background:var(--s1)}
+.hb .track{background:var(--soft);border-radius:4px;height:14px;position:relative}
+/* Documento exportable */
+.doc{width:760px;background:#fff;color:#111;padding:30px 34px;font:13px/1.4 Arial,Helvetica,sans-serif;margin:0 auto}
+.doc h1{font-size:18px;margin:0;letter-spacing:.5px}
+.doc .dh{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1f6b47;padding-bottom:10px;margin-bottom:14px;gap:20px}
+.doc .dh .who{font-size:12px;color:#444;display:flex;gap:10px;align-items:center;text-align:right}
+.doc table{width:100%;border-collapse:collapse;margin-top:6px}
+.doc th{background:#1f6b47;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:.4px;padding:6px 8px;text-align:left}
+.doc td{border-bottom:1px solid #ddd;padding:6px 8px}
+.doc td.n,.doc th.n{text-align:right;font-variant-numeric:tabular-nums}
+.doc tfoot td{font-weight:700;border-top:2px solid #111;background:#f4f4f0}
+.doc .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12.5px;margin-bottom:8px}
+.doc .meta b{display:inline-block;min-width:82px;color:#555;font-weight:600}
+.doc .neto{margin-top:14px;display:flex;justify-content:flex-end}
+.doc .neto div{background:#e1efe6;border:2px solid #1f6b47;border-radius:8px;padding:9px 16px;font-size:16px;font-weight:700}
+.doc .neto.neg div{background:#fbe5e2;border-color:#b42318}
+.doc .obs{margin-top:14px;font-size:12px;border:1px solid #ddd;border-radius:6px;padding:8px 10px;min-height:38px}
+.doc .firmas{display:flex;justify-content:space-between;gap:40px;margin-top:56px}
+.doc .firmas div{flex:1;border-top:1px solid #111;padding-top:5px;font-size:12px;text-align:center}
+.doc .foot{margin-top:18px;font-size:10.5px;color:#888;display:flex;justify-content:space-between}
+.doc .sec{font-weight:700;font-size:13px;margin:16px 0 4px;color:#1f6b47;text-transform:uppercase;letter-spacing:.4px}
+.doc .sello{display:inline-block;border:2px solid #1f6b47;color:#1f6b47;font-weight:700;padding:3px 10px;border-radius:6px;transform:rotate(-4deg);margin-top:10px;letter-spacing:1px}
+#stage{position:fixed;left:-12000px;top:0}
+/* Nube / ingreso */
+#login{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+#login .lbox{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:380px;width:100%;padding:24px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+#login h2{margin:10px 0 4px}
+#login .lerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
+#login details{margin-top:14px;text-align:left;font-size:13px}
+#login details summary{cursor:pointer;color:var(--muted);text-align:center}
+#usr{display:flex;align-items:center;gap:6px;font-size:12px;opacity:.9}
+a.hbtn{display:inline-flex;align-items:center;text-decoration:none}
+body.ro main input.i,body.ro main select.i,body.ro main textarea.i{pointer-events:none;background:var(--soft)}
+body.ro main .x,body.ro main .btn.warn,body.ro main [data-act$="-add"],body.ro main [data-act="desp-pagar"],body.ro main [data-act="mes-crear"],body.ro main [data-act="plantilla-guardar"],body.ro main [data-act="desp-gen"],body.ro main [data-act="desp-gen-bus"],body.ro main [data-act="desp-upd"],body.ro main [data-act="desp-new"],body.ro main [data-act="cp-rapido"],body.ro main [data-act="cr-pago"],body.ro main [data-act="eg-traer"],body.ro main [data-act="jose-inicial"],body.ro main label.btn{display:none !important}
+#printArea{display:none}
+@media print{
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  #printArea .doc{width:auto;padding:0}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div id="login"><div class="lbox">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHoAAABJCAIAAAB91aWwAAAQ8UlEQVR4Xu1cWXPayBZGG5IAIcxqIBhMyhhCnImzjKem5nH+9TxmUpPVTuyMYxNvGGNkdgRoRdIt+9zSKMILi8Od5Pp7SsXiqPvT6dNn60YMw3DcYVZAZ/WiO5zjlum+WyvXA7l1gnq93v7+fqvVQtH/fkvzH6NA13WHw6FpGsuyS0tLDMNYf6Vp2sHBAcdx8BiCIOMKh/miKDoYDHRdBwkul4u8gMvlomk6EAiMJXZ04KM/OiIEQSgUCpVKBUEQkiQNw5BlWVGU63+u6zpFUU6nE0VRgiAGgwFBEJFIxEa3qqqHh4eFQgHDMBzHDcNQVVUURcMwEAS56hW6ruM47nK5nE5nv9/XdR3DMF0/p56iKAzDVFU1DANFUafTieM4RVEMw4RCoWQyebvU3752DwYDnucHg4EgCL0LHB8fF4tFmNKljBiGwbJsJBJJJBJer5cgCJIkaZr2+XxOp9P6E8Mwut2uIAiSJPX7fUEQOI47OjoSRVFRlGHGEeR8gm632+v1ptNplmW9Xq/T6TQMA8MwwzBAiCAI1Wq12WzKsiyK4mAwAF3xeDzBYDCZTC4tLbnd7hEV7hrcPt22tW8YhqIob9++ff/+vSRJw0PRdT0QCORyuUePHjEMg17gGlU1oeu6pmmDwWB3d/fVq1edTkfTNKt84NrlciWTybW1tWAwiKIojn+1oPULaJqmqmq32z05Odna2qrVaqqqoiiKYRiCIG63OxQKZTKZfD5PEMQ0pN++MbECwzCHw4Hj+MrKSrVaLZVKoijaqMRx3Ov15nI5v98/1kzgwxAE8ejRI47jNjc3gV+rELAPS0tLsVjsUuEgBMdx0OVQKJROp9+8eXNwcNBut0HNu91uv9+vXuDZs2fjjvOr8Yw1w4nBsuzc3BywbzMObrc7Go16vd6JhaMoGg6HbWbH4Ti3PDiOB4PB+fn5EYXjOB4IBH777bd0Ok3TNGiGruuDwaDX63348OGPP/6oVCojShvGjOjGMIym6eHt3jAMgiA8Hs/wlxgLbrebpunhbwmmgCTJsaQxDPP8+fNoNGo1HWC4KpXK27dv2+32WAJNzIhuh8MBXsfwKDVNwzBsSseLIIirJEwmORgMLi0tWekGTRcE4eDgYGdn50Zf63Lbdfl/fwOAlRwWDB7YKHvjNYAPNqUQG1KpVDQata0MwzAkSSoUCo1GYwKSZkc3uA1XMT7B0K1ALjClEBt8Pp/b7SYIwioZQRDwcU9PT1VVHfeNs6MbBn3rQSzAuMC4k78e4DLhOA4RrBWapnW73X813SiKfgtSvilcLhfErraVBL7KBB94dto9rCP/fvj9fqfTOezYGIYBOYBxpzA7ur+dJfl2IAgCx/Hh/QZBEAg4x331TOn+7tBut3mel2XZOnJIhzmdzglihTu6rwPP8xBV2h4iCGI4fTYKfny6J1jyAF3XBUGAtImVSoIgvF5vJBKZIID6wekGd2gUvRuGLMv9fn8wGFj/pOu63+/PZDLBYHACsbOme+LJj4Jh4eB6TvZSjuOq1arVcOu6zjBMLBZbWlqaQLXPk6OjTONWYBgG1EqsA9V1nSCIyeiwKR2CIARBWO0sZAQnCzg1Tfvy5YskSdgFwK3yeDzRaPT58+cT5y9nR3cgEPD5fEC3aQ2hjuXxeCa2sACapiENbfXPwDv2er0TuBDValWSJK/Xy7IspNF1XY9EIk+ePAmHwxPr37et5lihKIooimZJF/4EThVN0+PmSG2APAakZcwvB4vG6XS6XK5xP6csy5IkmaOdRpQVs6P7DrffZ3KH62Gvk1pzpLquKxeAFUpRFKTbwRW1mmBYy9CqYXufJEmKokCux/wTeAuwZxqGoWnaNdlwVVUlSUJR1O12Ww2FpmmmTHPVm+UuGDOCIJqmgREjSRJKwJAGAR9RVVVZlkH4MFNX9VNomtbv91EU9Xg8tl/put7v9zEMc7lcwwK/ontvb6/RaOTzedh5P378eHBwwDAMkLi0tDQ/P4+iKDTWrKyszM3NORznDtPh4aF8gXQ6nUqlzCLIzs7O2dkZhAzpdDqRSADF5XJ5fX09m81mMhkEQd68eePz+TKZjK1M7nCcS9ja2vJ6vQiCeDweqNY7HOdb2cbGRi6XSyaTDofj77//7nQ6Dx8+9Pl8Dofj1atXFEXl83mSJEVR3N3dbVzA5XK53e54PJ5Op0mSLBQKnz59crvdKIpCrd1K+tnZ2fr6+uLiYiaTsXpTHMeVSiWIgGiazmazZrG4Xq8fHR3Bl2AYJpPJ2Ej/im5FURqNhulpdjodgiAePnzo9/uhMwZ0B0GQXq8Hj6mq+unTJ4qiHj9+bKuyv379muf5bDYbCoUODw/fvXun6/ri4iKsj1ar9fLlS6fTmUqlFEURBOFSd7DX62mals/nnU7nixcvfD5fPp+HNqtWq9XtdkGD+v1+q9UyQxKe5xVFAZWnaTqXyzUajRcvXoTD4eXlZZqmQSGAlwcPHvh8vj///NMwjJWVFVNXTk5OGo2GoiiRSAQUy+FwnJ6ebm1tJRKJ5eVlXde73a6pIo1G4+XLl/fu3fvpp58QBPn48eP6+vrjx4+tK+CrMAdFUcjkgmgcx1VV7XQ6jUaj3W6bK8v6qQmCSKVSkiRtbm7yPM+yLAxXkiSO41iWjcViFEUtLi4ahlEul8E0QWwWDoe3t7drtdo16R6YDM/z5XJZEART+6DlwbQtthQdGDr4frCu5+bmaJr2eDx+v98sUmMYJklSvV6H4jrDMKbLWKlUeJ5fW1tzOp3FYtHsYCkUCrqux+NxgiD6/b4sy6aW7O3tDQaDWCzm8/lYlg0EAhzH2YrIdr8bHEzTS4P8AMuywL7VezMNUzqdjsVinU5na2vr7OxsdXWVYRh42IwRcBw3LT7QDapUr9ffvHnTarXy+fylvhp08pEkmUgkarVapVKJRCI0TZtdZzAMW74f9garQGjfsSWbYLI8z+/v7yeTyYWFBVOTdnZ2isWiruunp6ftdjuZTIKCQwUHx3GIzvb39xVFgU4C2CesPv6w6bcH8dYmR13XURSFPq5erydJkvklzX9Ah9T29jbseDzPmwOKx+PFYnFzc/P09HR9fd3r9aZSKat1JgjiyZMnfr8f7P5VrrGmaZIkqaoKGzIsvlAoFA6Hj46O9vb2Tk5Oms1mPB43Gwrhcw63+NjiHVVV3W53NpvN5XKlUqlcLsPHOz4+FkXx2bNnT58+/f333wmCKBQKsC5zuZwgCOvr6xAHtdtt6LdyOBz3798nCGJ7e/vk5GR/f//g4GBhYcHWA/SV372zs7O9vb22thaPxx2Oc+PF87zb7cZxXNM0n8/HMAyCIK0LhMNhj8djGMbx8XGn06EoSlVVMBEwK1EUwXrAz4MXAE7b7Xa9XoeOy16vd3h4GAgEYB+27ebVapXjONi6eZ6fn58PhUIghOf5UqkE70JRNBaLmVby8PAQ/sc0xLIsHx4e+v1+8+ewyXe73YWFBRzH9/b2XC5XLBbDMKxcLsuyHI/HwUcANY/FYiRJ6rpeqVSazabL5YKPGo1Gzc9cqVTq9TpJkuD/xGIxm8PzD92apr148UKW5bW1NdjfoXnOnL/ZDQKr0nTdoN8FHDtb3Vq7gJmPN0WBBDPgBjtzaagNVgJBzsuDkBWxLoLBYADy8QuY8mHYNoHDb7EOQ9M00x2wPWkbrcNxvqZhUqa1NM2sqqowVBzHh2f0D939fr9YLLIsOz8/P0GS4Q6j4B+6QY8uLc3d4bbwI+RMru+lvxXc1itmR/f+/v7nz59lWbZaKrDgKysrqVRqsoQ9oF6vf/z4sd1uD/se6XQ6n89TFDUl781mc2Njo9Pp2MYJO8fq6uq9e/dufMXs8t2tVqtcLlvP7EDChGXZRCIxZYWh3+8fHR21Wi1beYGiKLfbnclkpqdbVdVarcZxnM1nheMArVbr30W3uXdbq3/grd+oFKMARVFwhKwP2yqN04AkSafTaXpKVlE8z3Mcl06nbzxQMrta5XBQd7u9fcNxDayYcQsLVwHDsKvamhVF6Xa7o7Qgz45usKrfrnVtSnN0I66vMlMUNZzOHMbs6J6sqe7fA0j9D6uLYRgkSUJr8o2jnR3dV/UI2ioV/1qoF7i0t8LlcsH5wRsHP1O6L8VkjQmzB5wRHW6qAiM5Nzc3iiP7v6f7e0GtVhNF0eb56LpO0/S9e/dGPP33g9N9W/tns9kslUrDvgfULrLZ7IiNPv97uqFQO727dmlz2m2dj9rZ2alUKqqqmuVDsCF+vz+bzUK+ehTMlO5hTqGTbXpSzOsbrHOGTXh6j+jg4GB3d9fqliAIoqoqRVHz8/P5fH74SOdVmF0Qf6lngmEYtEWMohrXQFVVSHzbnpnezT86Onr9+nWtVjM3SUhX+f3++fn5X375JRAIjD742dENeXfryAzDoGna6/VO2bEGNXXbGQMzZDXreeNCUZTNzc2tra1qtWrukLAcKYpaWVl5+PChWaEfEbOj+1LthlsVRnGhrlftUqk07BQjCKIoCsdxtVptLB10OM4r7p8/fz4+PobWQ8hcQrshy7I///xzIpGYQEtmR/ewfw1rn6bpUcLfS2EYRrPZ3NzchPtShp+BFNiHDx9QFE0mk9cQJMtyr9frdDonJyenp6fNZrPf78OKJAiCZVlN02Kx2PLyciKRgLbYETXaihnRreu6JEk2xqEVBC7pGXHog8Hg6OgIum0EQVAUpd1ucxynKMqlthtaiL58+dLpdAKBANxUYDbEDgYDURRlWYYyvyiKcJUMDAxusSFJ0ufzxWKxeDweDAbdbvc0lcUZ0X1VBIyi6Nzc3OirUlXVSqVydnYGmVXI0kWj0RvzXxiGaZrWuYB5ggQK3GZTSr/fdzjO7wJxuVwURXm93nA4zLIswzBj6cQ1mBHdZkneWoWCNs8Rw18AdP6lUimzldu8yuv69WFLxponxmE88FeSJAmCgOI6lNKvuqViYsyOblmWhysJDMMMN5FeA/DA5ubmbjeXDaRPZo7HwozohhupoAEDxqfrus/nSyQSY9ENuHVqZkA0YCS64c4UaImC++bg1rLRPyw0dVpzDoZhMAwTjUanryJ+R7iZ7mKxuLGxAQ2ooFm7u7vb29urq6uXdmRfCo7j4KiL2e7u9Xqj0WgkEvmOyJoeN9BdrVbfv39fLBat/ZiqqnIc99dffxEEcf/+/RuDFEVRqtWqec8f+FgMw+RyOdutjD88btjQT09Py+WyqZhmXyD4p9ApeiNH5XK5VquZ+ySCIAzDrK6uRqPRG3/7g+EG7RYEAYJjyK4BZVBTh1MtN7YtyLJcKBS63a7ZmxkMBpcvMHEw+f3iBu2GK2hheuB7mb2vngtcXw/Vdf3169efP38GW0QQBE3TDx48ePr06fRZwO8RN2j34uJioVAQBAGMBug45BAoioK7Da+atiiKGxsbW1tbUHOCAPrXX39dXl4ePYz8wXAD3SzLPnv2TBTFdrvd6/Ug/RgKheA81lW3T+q6fnx8vLm5ub+/D8fK/X4/nHCOx+PT5By+d9zsCKZSKYqi3r17VyqV4OQPRVHRaHRubs4WHUiSBI2AJycn1Wq11+thGObz+SKRSDabTSQS/29+yDBG6oA1DEMUxUqlUigUjo+PCYKAHZK6AMR4cORdURRZlj0eD0VRuq4vLCyk02m/3w/XZH/vujk9RqLb3CoFQeh2u+12u9vt1ut1s+8Csu8YhpEk6ff7WZb1eDw+n2/6uwV+MIxBtwlI70EvqFl4hV0USDdvvv7ByJoek9B9h4kx08aHO/wHLM5eW877twAAAAAASUVORK5CYII=" alt="" style="height:58px">
+  <h2>Cuentas Busetas</h2>
+  <p class="small muted">Ingrese con su cuenta de Google.</p>
+  <button class="btn pri" id="lGoogle" style="width:100%;justify-content:center;padding:11px">Entrar con Google</button>
+  <details><summary>Entrar con usuario y contraseña</summary>
+    <form id="fLogin" style="margin-top:8px"><label class="f"><span>Usuario o correo</span><input class="i" id="lUser" autocapitalize="none" autocomplete="username"></label>
+    <label class="f" style="margin-top:6px"><span>Contraseña</span><input class="i" id="lPass" type="password" autocomplete="current-password"></label>
+    <button class="btn" type="submit" style="margin-top:10px;width:100%;justify-content:center">Entrar</button></form></details>
+  <div class="lerr" id="lErr"></div>
+</div></div>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span id="logoTop"></span>Cuentas Busetas <small id="savedState"></small></div>
+    <div class="mesnav" id="mesnav">
+      <button data-act="mes-prev" title="Mes anterior">‹</button>
+      <input type="month" id="mesPick" title="Mes de servicio">
+      <button data-act="mes-next" title="Mes siguiente">›</button>
+    </div>
+    <button class="hbtn" id="btnCred" data-act="tab" data-tab="creditos">🏦 Créditos</button>
+    <button class="hbtn" id="btnClaudia" data-act="tab" data-tab="claudia">👩 Cuentas Claudia</button>
+    <button class="hbtn" data-act="tab" data-tab="ajustes">☁️ Datos</button>
+    <a class="hbtn" href="inspecciones.html">🚌 Inspecciones</a>
+    <span id="usr"></span>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"></main>
+<div id="modal"></div>
+<div id="stage"></div>
+<div id="printArea"></div>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ Datos importados de las hojas VISIBLES del Excel ============ */
+const SEED = {"historico": [{"mes": "2023-02", "fila": 4, "nota": "En el Excel la ganancia total (2.822.692) no coincide con la suma de las busetas (5.127.948).", "buses": [{"placa": "SYS969", "pago": 8803984.0, "ganancia": 2815256.18, "alim": 582316.0}, {"placa": "WBE151", "pago": 5200000.0, "ganancia": 1088560.0, "alim": 580978.0}, {"placa": "SMA177", "pago": 4750000.0, "ganancia": 1224132.0, "alim": 497220.0}], "descuento": 902066.63, "facturado": 21066676.0, "alim": 1660514.0, "conductores": 6000000.0, "ganancia": 2822692.0, "socio": 2815256.18}, {"mes": "2023-03", "fila": 5, "nota": "En el Excel la ganancia total (4.074.536) no coincide con la suma de las busetas (6.948.748).", "buses": [{"placa": "SYS969", "pago": 9747268.0, "ganancia": 3264212.2, "alim": 520713.0}, {"placa": "WBE151", "pago": 8060000.0, "ganancia": 1687268.0, "alim": 434543.0}, {"placa": "SMA177", "pago": 7750000.0, "ganancia": 1997268.0, "alim": 544102.0}], "descuento": 1229304.59, "facturado": 29241804.0, "alim": 1499358.0, "conductores": 6000000.0, "ganancia": 4074536.0, "socio": 3264212.2}, {"mes": "2023-04", "fila": 6, "nota": "En el Excel la ganancia total (3.856.824) no coincide con la suma de las busetas (6.059.589).", "buses": [{"placa": "SYS969", "pago": 8803984.0, "ganancia": 2612764.55, "alim": 582308.0}, {"placa": "WBE151", "pago": 7540000.0, "ganancia": 1578412.0, "alim": 630168.0}, {"placa": "SMA177", "pago": 7250000.0, "ganancia": 1868412.0, "alim": 515832.0}], "descuento": 1300662.86, "facturado": 27040808.0, "alim": 1728308.0, "conductores": 6000000.0, "ganancia": 3856824.0, "socio": 2612764.55}, {"mes": "2023-05", "fila": 7, "nota": "En el Excel la ganancia total (2.929.645) no coincide con la suma de las busetas (6.080.865).", "buses": [{"placa": "SYS969", "pago": 9118412.0, "ganancia": 2505184.72, "alim": 339014.0}, {"placa": "WBE151", "pago": 7540000.0, "ganancia": 1578412.0, "alim": 598260.0}, {"placa": "SMA177", "pago": 7750000.0, "ganancia": 1997268.0, "alim": 505196.0}], "descuento": 1346034.83, "facturado": 27984092.0, "alim": 1442470.0, "conductores": 6000000.0, "ganancia": 2929645.17, "socio": 2505184.72}, {"mes": "2023-06", "fila": 8, "nota": "", "buses": [{"placa": "SYS969", "pago": 8489556.0, "ganancia": 2470344.39, "alim": 458666.0}, {"placa": "WBE151", "pago": 7800000.0, "ganancia": 1179120.4, "alim": 449360.0}, {"placa": "SMA177", "pago": 7500000.0, "ganancia": 1479120.4, "alim": 506526.0}, {"placa": "SMA172", "pago": 7546272.0, "ganancia": 4684856.32, "alim": 917340.0}], "descuento": 1678762.53, "facturado": 34901508.0, "alim": 2331892.0, "conductores": 8498440.0, "ganancia": 9813441.5, "socio": 2470344.39}, {"mes": "2023-07", "fila": 9, "nota": "", "buses": [{"placa": "SYS969", "pago": 8803984.0, "ganancia": 2464814.55, "alim": 607566.0}, {"placa": "WBE151", "pago": 7280000.0, "ganancia": 1100512.37, "alim": 449360.0}, {"placa": "SMA177", "pago": 7000000.0, "ganancia": 1380512.37, "alim": 506526.0}, {"placa": "SMA172", "pago": 9432840.0, "ganancia": 6404202.4, "alim": 947918.0}], "descuento": 1724134.5, "facturado": 35844792.0, "alim": 2511370.0, "conductores": 8712618.0, "ganancia": 11350041.69, "socio": 2464814.55}, {"mes": "2023-08", "fila": 10, "nota": "", "buses": [{"placa": "SYS969", "pago": 9432840.0, "ganancia": 3057649.0, "alim": 478608.0}, {"placa": "WBE151", "pago": 3380000.0, "ganancia": 510952.17, "alim": 194104.0}, {"placa": "SMA177", "pago": 7500000.0, "ganancia": 1479120.4, "alim": 402826.0}, {"placa": "SMA172", "pago": 9747268.0, "ganancia": 6886974.41, "alim": 764450.0}], "descuento": 1572894.63, "facturado": 32700512.0, "alim": 1839988.0, "conductores": 7612250.0, "ganancia": 11934695.98, "socio": 3057649.0}, {"mes": "2023-09", "fila": 11, "nota": "", "buses": [{"placa": "SYS969", "pago": 7860700.0, "ganancia": 2310882.5, "alim": 612886.0}, {"placa": "WBE151", "pago": 5200000.0, "ganancia": 786080.26, "alim": 606240.0}, {"placa": "SMA177", "pago": 6750000.0, "ganancia": 1331208.36, "alim": 491900.0}, {"placa": "SMA172", "pago": 8175128.0, "ganancia": 5084674.34, "alim": 1070230.0}], "descuento": 1482150.71, "facturado": 30813944.0, "alim": 2781256.0, "conductores": 8834930.0, "ganancia": 9512845.46, "socio": 2310882.5}, {"mes": "2023-10", "fila": 12, "nota": "", "buses": [{"placa": "SYS969", "pago": 8489556.0, "ganancia": 2609589.1, "alim": 490574.0}, {"placa": "WBE151", "pago": 8060000.0, "ganancia": 1218424.41, "alim": 606240.0}, {"placa": "SMA177", "pago": 3000000.0, "ganancia": 591648.16, "alim": 566352.0}, {"placa": "SMA172", "pago": 9747268.0, "ganancia": 6764662.41, "alim": 886762.0}], "descuento": 1527522.67, "facturado": 31757228.0, "alim": 2549928.0, "conductores": 8651462.0, "ganancia": 11184324.08, "socio": 2609589.1}, {"mes": "2023-12", "fila": 13, "nota": "", "buses": [{"placa": "SYS969", "pago": 8803984.0, "ganancia": 2726882.64, "alim": 409476.0}, {"placa": "SMA177", "pago": 3750000.0, "ganancia": 739560.2, "alim": 0.0}, {"placa": "SMA172", "pago": 4401992.0, "ganancia": 2344356.18, "alim": 341670.0}], "descuento": 862067.25, "facturado": 17922396.0, "alim": 751146.0, "conductores": 4118800.0, "ganancia": 5810799.02, "socio": 2726882.64}, {"mes": "2024-01", "fila": 14, "nota": "", "buses": [{"placa": "SYS969", "pago": 8489556.0, "ganancia": 2255195.76, "alim": 606623.0}, {"placa": "SMA177", "pago": 2250000.0, "ganancia": 443736.12, "alim": 798812.0}, {"placa": "SMA172", "pago": 6288560.0, "ganancia": 3486080.26, "alim": 655224.0}], "descuento": 846943.26, "facturado": 17607968.0, "alim": 2060659.0, "conductores": 7500000.0, "ganancia": 6185012.14, "socio": 2255195.76}, {"mes": "2024-02", "fila": 15, "nota": "", "buses": [{"placa": "SYS969", "pago": 9964603.0, "ganancia": 2783717.38, "alim": 539451.0}, {"placa": "SMA177", "pago": 1120000.0, "ganancia": 188318.01, "alim": 246183.0}, {"placa": "SMA172", "pago": 6528533.0, "ganancia": 3787843.56, "alim": 456047.0}], "descuento": 0.0, "facturado": 17867564.0, "alim": 1241681.0, "conductores": 5826667.0, "ganancia": 6759878.96, "socio": 2783717.38}, {"mes": "2024-03", "fila": 16, "nota": "Valores idénticos al mes anterior en el Excel (posible fila copiada).", "buses": [{"placa": "SYS969", "pago": 9964603.0, "ganancia": 2783717.38, "alim": 539451.0}, {"placa": "SMA177", "pago": 1120000.0, "ganancia": 188318.01, "alim": 246183.0}, {"placa": "SMA172", "pago": 6528533.0, "ganancia": 3787843.56, "alim": 456047.0}], "descuento": 0.0, "facturado": 17867564.0, "alim": 1241681.0, "conductores": 5826667.0, "ganancia": 6759878.96, "socio": 2783717.38}, {"mes": "2024-04", "fila": 17, "nota": "", "buses": [{"placa": "SYS969", "pago": 8246568.0, "ganancia": 1993421.28, "alim": 634900.0}, {"placa": "WBE151", "pago": 3920000.0, "ganancia": 659113.05, "alim": 659594.0}, {"placa": "SMA172", "pago": 4123284.0, "ganancia": 2151621.04, "alim": 427134.0}], "descuento": 826374.84, "facturado": 17180350.0, "alim": 1721628.0, "conductores": 7373333.0, "ganancia": 4804155.37, "socio": 1993421.28}, {"mes": "2024-05", "fila": 18, "nota": "", "buses": [{"placa": "SYS969", "pago": 10308210.0, "ganancia": 2941776.6, "alim": 707354.0}, {"placa": "WBE151", "pago": 8120000.0, "ganancia": 1365305.6, "alim": 373374.0}, {"placa": "SMA172", "pago": 8933782.0, "ganancia": 5704067.09, "alim": 723521.0}], "descuento": 1404837.22, "facturado": 29206595.0, "alim": 1804249.0, "conductores": 6906667.0, "ganancia": 10011149.28, "socio": 2941776.6}, {"mes": "2024-06", "fila": 19, "nota": "", "buses": [{"placa": "SYS969", "pago": 10308210.0, "ganancia": 2941776.6, "alim": 621818.0}, {"placa": "SMA172", "pago": 10308210.0, "ganancia": 6542385.1, "alim": 197588.0}], "descuento": 991649.8, "facturado": 20616420.0, "alim": 819406.0, "conductores": 4203333.0, "ganancia": 9484161.7, "socio": 2941776.6}, {"mes": "2024-07", "fila": 20, "nota": "", "buses": [{"placa": "SYS969", "pago": 1030821.0, "ganancia": 270678.16, "alim": 0.0}, {"placa": "WBE151", "pago": 7280000.0, "ganancia": 1224067.09, "alim": 674125.0}, {"placa": "SMA172", "pago": 9620996.0, "ganancia": 6358226.09, "alim": 278951.0}], "descuento": 942067.31, "facturado": 19585599.0, "alim": 953076.0, "conductores": 5926999.0, "ganancia": 7852971.34, "socio": 270678.16}, {"mes": "2024-08", "fila": 21, "nota": "", "buses": [{"placa": "SYS969", "pago": 2405249.0, "ganancia": -468168.79, "alim": 626168.0}, {"placa": "WBE151", "pago": 5600000.0, "ganancia": 941590.07, "alim": 2080000.0}, {"placa": "SMA172", "pago": 9620996.0, "ganancia": 6195726.09, "alim": 1125942.0}], "descuento": 909012.32, "facturado": 18898385.0, "alim": 3832110.0, "conductores": 7700000.0, "ganancia": 6669147.37, "socio": -468168.79}, {"mes": "2024-09", "fila": 22, "nota": "", "buses": [{"placa": "SYS969", "pago": 10800000.0, "ganancia": 474296.0, "alim": 809238.0}, {"placa": "WBE151", "pago": 1960000.0, "ganancia": 705320.0, "alim": 88000.0}, {"placa": "SMA172", "pago": 9200000.0, "ganancia": 11934.0, "alim": 826659.0}], "descuento": 1096680.0, "facturado": 22800000.0, "alim": 1723897.0, "conductores": 7963333.0, "ganancia": 1191550.0, "socio": 474296.0}, {"mes": "2024-10", "fila": 23, "nota": "", "buses": [{"placa": "SYS969", "pago": 11200000.0, "ganancia": 4165448.17, "alim": 0.0}, {"placa": "WBE151", "pago": 0.0, "ganancia": 0.0, "alim": 88000.0}, {"placa": "SMA172", "pago": 11800000.0, "ganancia": 10375140.0, "alim": 0.0}], "descuento": 1106300.0, "facturado": 23000000.0, "alim": 88000.0, "conductores": 560000.0, "ganancia": 14540588.17, "socio": 4165448.17}, {"mes": "2024-11", "fila": 24, "nota": "", "buses": [{"placa": "SYS969", "pago": 10800000.0, "ganancia": 4153852.5, "alim": 0.0}, {"placa": "WBE151", "pago": 3080000.0, "ganancia": 1108360.0, "alim": 88000.0}, {"placa": "SMA172", "pago": 9200000.0, "ganancia": 8447591.0, "alim": 0.0}], "descuento": 1173640.0, "facturado": 24400000.0, "alim": 88000.0, "conductores": 88000.0, "ganancia": 13709803.5, "socio": 4153852.5}, {"mes": "2024-12", "fila": 25, "nota": "", "buses": [{"placa": "SYS969", "pago": 9600000.0, "ganancia": 2429525.5, "alim": 680000.0}, {"placa": "WBE151", "pago": 4480000.0, "ganancia": 1612160.0, "alim": 470723.0}, {"placa": "SMA172", "pago": 6800000.0, "ganancia": 3754745.67, "alim": 395175.0}], "descuento": 1096680.0, "facturado": 22800000.0, "alim": 1545898.0, "conductores": 6533334.0, "ganancia": 7796431.17, "socio": 2429525.5}, {"mes": "2025-01", "fila": 26, "nota": "", "buses": [{"placa": "SYS969", "pago": 10000000.0, "ganancia": 2176556.67, "alim": 645678.0}, {"placa": "WBE151", "pago": 0.0, "ganancia": 0.0, "alim": 559860.0}, {"placa": "SMA172", "pago": 8800000.0, "ganancia": 4780558.0, "alim": 612378.0}], "descuento": 904280.0, "facturado": 18800000.0, "alim": 1817916.0, "conductores": 8809000.0, "ganancia": 6957114.67, "socio": 2176556.67}, {"mes": "2025-02", "fila": 27, "nota": "", "buses": [{"placa": "SYS969", "pago": 10099200.0, "ganancia": 2039070.5, "alim": 623478.0}, {"placa": "WBE151", "pago": 4650000.0, "ganancia": 1358392.8, "alim": 559860.0}, {"placa": "SMA172", "pago": 10520000.0, "ganancia": 6353836.0, "alim": 644325.0}], "descuento": 1295390.72, "facturado": 26931200.0, "alim": 1827663.0, "conductores": 8809000.0, "ganancia": 9751299.3, "socio": 2039070.5}, {"mes": "2025-04", "fila": 28, "nota": "", "buses": [{"placa": "SYS969", "pago": 11361600.0, "ganancia": 2701819.0, "alim": 626184.0}, {"placa": "WBE151", "pago": 3720000.0, "ganancia": 1086714.24, "alim": 0.0}, {"placa": "SMA172", "pago": 10099200.0, "ganancia": 6004623.48, "alim": 601278.0}], "descuento": 1275150.24, "facturado": 26510400.0, "alim": 1227462.0, "conductores": 6220000.0, "ganancia": 9793156.72, "socio": 2701819.0}, {"mes": "2025-05", "fila": 29, "nota": "", "buses": [{"placa": "SYS969", "pago": 12624000.0, "ganancia": 3081110.5, "alim": 737673.0}, {"placa": "WBE151", "pago": 0.0, "ganancia": 0.0, "alim": 518166.0}, {"placa": "SMA172", "pago": 10099200.0, "ganancia": 8373675.48, "alim": 128865.0}], "descuento": 1092985.92, "facturado": 22723200.0, "alim": 1384704.0, "conductores": 6150866.67, "ganancia": 11454785.98, "socio": 3081110.5}, {"mes": "2025-06", "fila": 30, "nota": "", "buses": [{"placa": "SYS969", "pago": 12203200.0, "ganancia": 4509344.83, "alim": 0.0}, {"placa": "WBE151", "pago": 8960000.0, "ganancia": 2255666.56, "alim": 601278.0}, {"placa": "SMA172", "pago": 2945600.0, "ganancia": -364307.36, "alim": 552819.0}], "descuento": 1295390.72, "facturado": 26931200.0, "alim": 1154097.0, "conductores": 5975333.33, "ganancia": 6400704.03, "socio": 4509344.83}, {"mes": "2025-07", "fila": 31, "nota": "", "buses": [{"placa": "WBE151", "pago": 9570000.0, "ganancia": 2046226.08, "alim": 592356.0}, {"placa": "SMA172", "pago": 7995200.0, "ganancia": 3982228.88, "alim": 548484.0}], "descuento": 971543.04, "facturado": 20198400.0, "alim": 1140840.0, "conductores": 6222000.0, "ganancia": 6028454.96, "socio": 0}, {"mes": "2025-08", "fila": 32, "nota": "", "buses": [{"placa": "SYS969", "pago": 11361600.0, "ganancia": 2544712.0, "alim": 638637.0}, {"placa": "SMA172", "pago": 10940800.0, "ganancia": 9887307.52, "alim": 0.0}], "descuento": 1072745.44, "facturado": 22302400.0, "alim": 638637.0, "conductores": 5174000.0, "ganancia": 12432019.52, "socio": 2544712.0}, {"mes": "2025-10", "fila": 33, "nota": "", "buses": [{"placa": "SYS969", "pago": 12624000.0, "ganancia": 3117961.33, "alim": 0.0}, {"placa": "WBE151", "pago": 10850000.0, "ganancia": 1567345.12, "alim": 0.0}, {"placa": "SMA172", "pago": 0.0, "ganancia": -3111000.0, "alim": 561075.0}], "descuento": 1234669.28, "facturado": 25668800.0, "alim": 561075.0, "conductores": 6733000.0, "ganancia": 1574306.45, "socio": 3117961.33}, {"mes": "2025-12", "fila": 34, "nota": "", "buses": [{"placa": "SYS969", "pago": 0.0, "ganancia": -1608000.0, "alim": 513860.0}, {"placa": "WBE151", "pago": 5250000.0, "ganancia": 758392.8, "alim": 0.0}, {"placa": "SMA172", "pago": 7153600.0, "ganancia": 4994972.84, "alim": 0.0}], "descuento": 647695.36, "facturado": 13465600.0, "alim": 513860.0, "conductores": 7048000.0, "ganancia": 4145365.64, "socio": -1608000.0}, {"mes": "2026-01", "fila": 35, "nota": "", "buses": [{"placa": "SYS969", "pago": 9678400.0, "ganancia": 2471097.33, "alim": 598300.0}, {"placa": "WBE151", "pago": 6290000.0, "ganancia": 519511.84, "alim": 0.0}, {"placa": "SMA172", "pago": 0.0, "ganancia": -1814539.0, "alim": 0.0}], "descuento": 809619.2, "facturado": 16832000.0, "alim": 598300.0, "conductores": 5572600.0, "ganancia": 1176070.17, "socio": 2471097.33}, {"mes": "2026-02", "fila": 36, "nota": "", "buses": [{"placa": "SYS969", "pago": 9678400.0, "ganancia": 2467955.5, "alim": 636126.0}, {"placa": "WBE151", "pago": 9620000.0, "ganancia": 794547.52, "alim": 0.0}, {"placa": "SMA172", "pago": 9678400.0, "ganancia": 5554459.96, "alim": 855357.0}], "descuento": 1457314.56, "facturado": 30297600.0, "alim": 1491483.0, "conductores": 7313200.0, "ganancia": 8816962.98, "socio": 2467955.5}, {"mes": "2026-03", "fila": 37, "nota": "", "buses": [{"placa": "SYS969", "pago": 10940800.0, "ganancia": 2790485.5, "alim": 615807.0}, {"placa": "WBE151", "pago": 10360000.0, "ganancia": 855666.56, "alim": 0.0}, {"placa": "SMA172", "pago": 12834400.0, "ganancia": 8507021.36, "alim": 859902.0}], "descuento": 1710320.56, "facturado": 35557600.0, "alim": 1475709.0, "conductores": 7313200.0, "ganancia": 12153173.42, "socio": 2790485.5}, {"mes": "2026-04", "fila": 38, "nota": "", "buses": [{"placa": "SYS969", "pago": 11361600.0, "ganancia": 2777514.5, "alim": 485427.0}, {"placa": "WBE151", "pago": 5920000.0, "ganancia": 488952.32, "alim": 0.0}, {"placa": "SMA172", "pago": 9678400.0, "ganancia": 5502824.96, "alim": 859902.0}], "descuento": 1335871.68, "facturado": 27772800.0, "alim": 1345329.0, "conductores": 7313200.0, "ganancia": 8769291.78, "socio": 2777514.5}, {"mes": "2026-05", "fila": 39, "nota": "", "buses": [{"placa": "SYS969", "pago": 11782400.0, "ganancia": 2971082.5, "alim": 462390.0}, {"placa": "WBE151", "pago": 9250000.0, "ganancia": 763988.0, "alim": 0.0}, {"placa": "SMA172", "pago": 5049600.0, "ganancia": 1303209.24, "alim": 923577.0}], "descuento": 1315631.2, "facturado": 27352000.0, "alim": 1385967.0, "conductores": 7313200.0, "ganancia": 5038279.74, "socio": 2971082.5}, {"mes": "2026-07", "fila": 40, "nota": "", "buses": [{"placa": "SYS969", "pago": 12203200.0, "ganancia": 3154323.5, "alim": 623694.0}, {"placa": "WBE151", "pago": 10650000.0, "ganancia": 1366785.6, "alim": 0.0}, {"placa": "SMA172", "pago": 8836800.0, "ganancia": 4846283.92, "alim": 738612.0}], "descuento": 1619238.4, "facturado": 33664000.0, "alim": 1362306.0, "conductores": 7313200.0, "ganancia": 9367393.02, "socio": 3154323.5}], "pagosClaudia": [{"cuota": 1, "valor": 533410, "fecha": "2022-09-09"}, {"cuota": 2, "valor": 539283, "fecha": "2022-10-09"}, {"cuota": 3, "valor": 535000, "fecha": "2022-11-09"}, {"cuota": 4, "valor": 500000, "fecha": "2022-12-09"}, {"cuota": 5, "valor": 550000, "fecha": "2023-01-09"}, {"cuota": 6, "valor": 530000, "fecha": "2023-02-09"}, {"cuota": 7, "valor": 530000, "fecha": "2023-03-09"}, {"cuota": 8, "valor": 530000, "fecha": "2023-04-09"}, {"cuota": 9, "valor": 530000, "fecha": "2023-05-09"}, {"cuota": 10, "valor": 530000, "fecha": "2023-06-09"}, {"cuota": 11, "valor": 530000, "fecha": "2023-07-09"}, {"cuota": 12, "valor": 530000, "fecha": "2023-08-09"}, {"cuota": 13, "valor": 530000, "fecha": "2023-09-09"}, {"cuota": 14, "valor": 530000, "fecha": "2023-10-09"}, {"cuota": 15, "valor": 530001, "fecha": "2023-11-09"}, {"cuota": 16, "valor": 530002, "fecha": "2023-12-09"}, {"cuota": 17, "valor": 530000, "fecha": "2024-01-09"}, {"cuota": 18, "valor": 530000, "fecha": "2024-02-09"}, {"cuota": 19, "valor": 530000, "fecha": "2024-03-09"}, {"cuota": 20, "valor": 530000, "fecha": "2024-04-09"}, {"cuota": 21, "valor": 530000, "fecha": "2024-05-09"}, {"cuota": 22, "valor": 530000, "fecha": "2024-06-09"}, {"cuota": 23, "valor": 530000, "fecha": "2024-07-09"}, {"cuota": 24, "valor": 530000, "fecha": "2024-08-09"}, {"cuota": 25, "valor": 530000, "fecha": "2024-09-09"}, {"cuota": 26, "valor": 530000, "fecha": "2024-10-09"}, {"cuota": 27, "valor": 530000, "fecha": "2024-11-09"}, {"cuota": 28, "valor": 530000, "fecha": "2024-12-09"}, {"cuota": 29, "valor": 530000, "fecha": "2025-01-09"}, {"cuota": 30, "valor": 530000, "fecha": "2025-02-09"}, {"cuota": 31, "valor": 530000, "fecha": "2025-03-09"}, {"cuota": 32, "valor": 530000, "fecha": "2025-04-09"}, {"cuota": 33, "valor": 530000, "fecha": "2025-05-09"}, {"cuota": 34, "valor": 530000, "fecha": "2025-06-09"}, {"cuota": 35, "valor": 530000, "fecha": "2025-07-09"}, {"cuota": 36, "valor": 530000, "fecha": "2025-08-09"}, {"cuota": 37, "valor": 530000, "fecha": "2025-09-09"}, {"cuota": 38, "valor": 530000, "fecha": "2025-10-09"}, {"cuota": 39, "valor": 530000, "fecha": "2025-11-09"}, {"cuota": 40, "valor": 530000, "fecha": "2025-12-09"}, {"cuota": 41, "valor": 530000, "fecha": "2026-01-09"}, {"cuota": 42, "valor": 530000, "fecha": "2026-02-09"}, {"cuota": 43, "valor": 530000, "fecha": "2026-03-09"}, {"cuota": 44, "valor": 530000, "fecha": "2026-04-09"}, {"cuota": 45, "valor": 530000, "fecha": "2026-05-09"}, {"cuota": 46, "valor": 530000, "fecha": "2026-06-09"}, {"cuota": 47, "valor": 530000, "fecha": "2026-07-09"}, {"cuota": 48, "valor": 530000, "fecha": "2026-08-09"}]};
+
+const LS_KEY = 'cuentasBusetas.v3', LS_OLD = 'cuentasBusetas.v1';
+const TABS = [['mes','Cuenta del mes'],['desp','Desprendibles'],['pagos','Pagos y cierre'],['jose','Cuenta José'],['stats','Estadísticas e historial'],['ajustes','Ajustes']];
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MEDIOS = ['Efectivo','Transferencia Bancolombia','Nequi','Daviplata','Consignación','Otro'];
+
+/* ============ Utilidades ============ */
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF = new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+const num = v => NF.format(Math.round(+v || 0));
+const money = v => { const n = Math.round(+v||0); return (n<0?'-$ ':'$ ') + NF.format(Math.abs(n)); };
+const mny = v => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return a >= 1e6 ? `${s}$${(a/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})}M` : a >= 1e3 ? `${s}$${Math.round(a/1e3)}k` : `${s}$${Math.round(a)}`; };
+const pctFmt = v => (+v||0).toLocaleString('es-CO',{maximumFractionDigits:2});
+function parseMoney(s){ if (typeof s === 'number') return s; s = String(s||'').replace(/[$\s]/g,''); if(!s) return 0; const neg = s.startsWith('-'); s = s.replace(/-/g,'').replace(/\./g,'').replace(',', '.'); const n = parseFloat(s); return isNaN(n)?0:(neg?-n:n); }
+function parseNum(s){ s = String(s||'').replace(/[%\s]/g,'').replace(',', '.'); const n = parseFloat(s); return isNaN(n)?0:n; }
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const mesActual = () => todayStr().slice(0,7);
+function mesLabel(k){ if(!k) return ''; const [y,m] = k.split('-'); return `${MESES[+m-1]} ${y}`; }
+function mesShort(k){ if(!k) return ''; const [y,m] = k.split('-'); return `${MESES[+m-1].slice(0,3)} ${y.slice(2)}`; }
+function shiftMes(k, d){ let [y,m] = k.split('-').map(Number); m += d; while(m>12){m-=12;y++} while(m<1){m+=12;y--} return `${y}-${String(m).padStart(2,'0')}`; }
+function addMonths(dateStr, k){ const [y,m,d] = dateStr.split('-').map(Number); const t = new Date(y, m-1+k, 1); const last = new Date(t.getFullYear(), t.getMonth()+1, 0).getDate(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`; }
+function finMes(k){ const [y,m] = k.split('-').map(Number); return `${k}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`; }
+function fechaLarga(s){ if(!s) return ''; const [y,m,d] = s.split('-'); return `${+d} de ${MESES[+m-1].toLowerCase()} de ${y}`; }
+function fechaCorta(s){ if(!s) return ''; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; }
+const diasEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const sum = (arr, f = x => x) => arr.reduce((a,x) => a + (+f(x)||0), 0);
+const periodoTxt = k => `Del 1 al ${+finMes(k).slice(8)} de ${mesLabel(k).toLowerCase()}`;
+
+/* Logo JB */
+function logoSVG(size=34, dark=false){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="JB"><circle cx="32" cy="32" r="30" fill="${dark?'#7fd1a2':'#1f6b47'}"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#c9a227" stroke-width="2.5"/><text x="32" y="41.5" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="25" fill="${dark?'#10291c':'#fff'}" letter-spacing="-1">JB</text></svg>`;
+}
+
+/* ============ Modelo ============ */
+function L(concepto, modo, base, dias){ return {id:uid(), concepto, modo, base, dias: dias ?? ''}; }
+function C(nombre, basico, dias, bono, alimentacion){ return {id:uid(), nombre, basico, dias, bono, alimentacion}; }
+const nuevoCobro = () => ({estado:'pendiente', fecha:'', valor:0, ref:''});
+
+function seedDB(){
+  const J = 'José Buitrago';
+  const agosto = {
+    tarifaCliente: 420800, pctDesc: 4.81, mesNomina: '2026-09',
+    notas: 'Cuenta importada de la hoja "BUSETAS SYS969 - SHG162" (fecha 30/08/2026). El sueldo de los conductores que se descuenta aquí es el de SEPTIEMBRE.',
+    busetas: [
+      {id:uid(), placa:'SYS969', tipo:'sociedad', socio:J, pctSocio:50, propietario:'', dias:4, valorDia:420800, tarifaCliente:'',
+        conductores:[C('', 1766300, 30, 966300, 527580), C('JOSE BUITRAGO', 1766300, 4, 966300, 0)],
+        deducciones:[L('Retención en la fuente','pct',8), L('Seguridad conductor','dias',616000,30), L('Administración','dias',619617,''), L('Combustible','fijo',258174)]},
+      {id:uid(), placa:'WBE151', tipo:'tercero', socio:'', pctSocio:0, propietario:J, dias:27, valorDia:355000, tarifaCliente:'', conductores:[],
+        deducciones:[L('Retención en la fuente','pct',8), L('Seguridad conductor','fijo',616000)]},
+      {id:uid(), placa:'SMA177', tipo:'tercero', socio:'', pctSocio:0, propietario:'', dias:0, valorDia:280000, tarifaCliente:'', conductores:[],
+        deducciones:[L('Retención en la fuente','pct',5.5)]},
+      {id:uid(), placa:'SMA172', tipo:'propia', socio:'', pctSocio:0, propietario:'', dias:29, valorDia:420800, tarifaCliente:'',
+        conductores:[C('', 1766300, 30, 966300, 752559)],
+        deducciones:[L('Retención en la fuente','pct',4.81), L('Seguridad conductor','dias',616000,30), L('Combustible','fijo',475040)]}
+    ],
+    repuestos: [
+      {id:uid(), fecha:'2026-09-09', desc:'Repuesto (sin descripción en el Excel)', valor:100000, placa:'SYS969'},
+      {id:uid(), fecha:'', desc:'Repuesto (sin descripción ni fecha en el Excel)', valor:108000, placa:'SYS969'}
+    ],
+    cobro: nuevoCobro(), egresos: []
+  };
+  const plantilla = clone(agosto.busetas).map(b => { b.conductores.forEach(c => { c.alimentacion = 0; }); return b; });
+  return {
+    version: 3,
+    meta: {creado: todayStr(), lastBackup: null, cambios: 0},
+    config: {
+      empleador: {nombre:'JEISON BUITRAGO', cc:'1.121.855.554'},
+      joseNombre: J, tarifaCliente: 420800, pctDesc: 4.81,
+      conductores: [{id:uid(), nombre:'JOSE BUITRAGO', cc:'', cuenta:'', cargo:'CONDUCTOR', contrato:'OBRA LABOR', basico:1766300, bono:966300}],
+      plantilla
+    },
+    meses: {'2026-08': agosto},
+    desprendibles: [],
+    jose: {inicial:{fecha:'2026-07-31', valor:-3320042, nota:'Deuda anterior de José (hoja LIQUIDACION SYS969, "Prestamos a Jose Buitrago")'}, movs:[]},
+    claudia: {nombre:'Claudia Buitrago', plan:{n:60, valor:530000, inicio:'2022-09-09'},
+      pagos: SEED.pagosClaudia.map(p => ({id:uid(), ...p, nota:'Importado del Excel', completa:true})),
+      notas:'Cuota mensual el día 9 (hoja CUOTAS CLAUDIA).'},
+    historico: SEED.historico,
+    creditos: credSeed()
+  };
+}
+/* Créditos BBVA (extractos de octubre 2026) */
+function credSeed(){
+  const K = (contrato, linea, desembolso, monto, cuota, plazo, tasa, corte, limite, saldoCorte, aPagar, saldoDespues, capital, intereses, seguros, pagador, nota) =>
+    ({id:uid(), contrato, linea, desembolso, monto, cuota, plazo, tasa, corte, limite, saldoCorte, aPagar, saldoDespues, capital, intereses, seguros, pagador, nota, pagos:[]});
+  return [
+    K('9600120309','Libre inversión',            '2026-09-23',60000000, 1,60,17.89,'2026-10-03','2026-10-23',60000000,   1667905,   59351362,   648638,   829000,  190267,'novexa','Extracto BBVA corte 03/10/2026. Crédito a cargo de Novexa.'),
+    K('9600114633','Retanqueo',                  '2026-02-11',70000000, 8,72,17.88,'2026-09-21','2026-10-11',65812547.73,1742846,  65180844.17,631703.56,908816.44,202326,'busetas','Extracto BBVA corte 21/09/2026. En el pago anterior se cobraron $4.332 de intereses de mora.'),
+    K('9600108098','Retanqueo',                  '2025-04-01',70000000,19,72,22.08,'2026-10-12','2026-11-01',59557523.55,1750322.76,58871029.09,686494.46,998829.30,64999,'busetas','Extracto BBVA corte 12/10/2026.'),
+    K('9600097655','Retanqueo',                  '2023-09-01',70000000,38,72,22.17,'2026-10-12','2026-11-01',44238927.26,1727397,  43300639.87,938287.39,744688.61,44421,'busetas','Extracto BBVA corte 12/10/2026.')
+  ];
+}
+
+/* ============ Almacenamiento ============ */
+let db, lsOk = true;
+function load(){
+  try { const s = localStorage.getItem(LS_KEY); if (s) return fix(JSON.parse(s)); } catch(e){ lsOk = false; }
+  return seedDB();
+}
+function fix(d){
+  d.meta ||= {}; d.config ||= {}; d.meses ||= {}; d.desprendibles ||= []; d.historico ||= [];
+  d.creditos ||= credSeed();
+  d.jose ||= {inicial:{fecha:'', valor:0, nota:''}, movs:[]}; d.claudia ||= {plan:{n:0,valor:0,inicio:todayStr()}, pagos:[]};
+  Object.values(d.meses).forEach(m => { m.cobro ||= nuevoCobro(); m.egresos ||= []; m.repuestos ||= []; m.busetas ||= []; m.mesNomina ||= ''; m.busetas.forEach(b => { b.conductores ||= []; b.deducciones ||= []; }); });
+  return d;
+}
+function save(msg){
+  if (window.ROL !== 'admin'){
+    // Solo lectura: se descarta el cambio y se vuelve a mostrar lo que hay en la nube
+    if (window.NUBE && NUBE.ultimo) db = fix(JSON.parse(NUBE.ultimo));
+    toast('Modo solo lectura: los cambios no se guardan'); setTimeout(render, 0); return;
+  }
+  db.meta.cambios = (db.meta.cambios||0) + 1;
+  db.meta.actualizado = new Date().toISOString();
+  if (window.NUBE) NUBE.guardar(db);
+  if (msg) toast(msg);
+}
+/* Archivo de datos vinculado (Chrome/Edge) */
+let fileHandle = null, fileNeedsPerm = false;
+function idb(){ return new Promise((res,rej) => { const r = indexedDB.open('cuentasBusetasFS',1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbSet(k,v){ try{ const d = await idb(); await new Promise((res,rej)=>{ const t = d.transaction('h','readwrite'); t.objectStore('h').put(v,k); t.oncomplete=res; t.onerror=rej; }); }catch(e){} }
+async function idbGet(k){ try{ const d = await idb(); return await new Promise(res => { const r = d.transaction('h').objectStore('h').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); }catch(e){ return null; } }
+async function linkFile(){
+  if (!window.showSaveFilePicker){ alert('Este navegador no permite vincular un archivo. Use "Descargar respaldo" (funciona en todos).'); return; }
+  try { fileHandle = await showSaveFilePicker({suggestedName:'cuentas_busetas_datos.json', types:[{description:'Datos JSON', accept:{'application/json':['.json']}}]});
+    await idbSet('file3', fileHandle); fileNeedsPerm = false; await writeLinkedFile(true); render();
+  } catch(e){ if (e.name !== 'AbortError') alert('No se pudo vincular: ' + e.message); }
+}
+async function writeLinkedFile(force){
+  if (!fileHandle) return;
+  try { if ((await fileHandle.queryPermission({mode:'readwrite'})) !== 'granted'){ fileNeedsPerm = true; return; }
+    const w = await fileHandle.createWritable(); await w.write(JSON.stringify(db, null, 1)); await w.close();
+    db.meta.lastBackup = new Date().toISOString(); db.meta.cambiosEnRespaldo = db.meta.cambios;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch(e){}
+    if (force) toast('Archivo de datos actualizado');
+  } catch(e){ console.warn(e); }
+}
+async function reconnectFile(){ try { if ((await fileHandle.requestPermission({mode:'readwrite'})) === 'granted'){ fileNeedsPerm = false; await writeLinkedFile(true); render(); } } catch(e){ alert(e.message); } }
+function downloadBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1500); }
+function exportJSON(){
+  db.meta.lastBackup = new Date().toISOString(); db.meta.cambiosEnRespaldo = db.meta.cambios;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch(e){}
+  downloadBlob(new Blob([JSON.stringify(db, null, 1)], {type:'application/json'}), `cuentas_busetas_respaldo_${todayStr()}.json`);
+  toast('Respaldo descargado'); render();
+}
+function importJSON(file){
+  const r = new FileReader();
+  r.onload = () => { try {
+      const raw = JSON.parse(r.result);
+      if ((raw.version||1) < 3){ if (!confirm('Ese respaldo es de una versión anterior. Se traerán sus meses nuevos, desprendibles, conductores y pagos de Claudia sin borrar lo actual. ¿Continuar?')) return; ui.primera = false; const n = traerViejos(raw); save(n); render(); return; }
+      const d = fix(raw);
+      if (!confirm(`¿Reemplazar los datos actuales con el respaldo?\n\nMeses detallados: ${Object.keys(d.meses).length}\nDesprendibles: ${d.desprendibles.length}`)) return;
+      db = d; ui.primera = false; save('Respaldo cargado en la nube'); render();
+    } catch(e){ alert('No se pudo leer el respaldo: ' + e.message); } };
+  r.readAsText(file);
+}
+/* Traer datos de la versión anterior (v1/v2) sin pisar lo del Excel nuevo */
+function traerViejos(old){
+  let nm = 0, nd = 0, nc = 0, ncl = 0;
+  (old.config?.conductores||[]).forEach(c => { if (c.nombre && !db.config.conductores.some(x => norm(x.nombre) === norm(c.nombre))){ db.config.conductores.push({id:uid(), nombre:c.nombre, cc:c.cc||'', cuenta:c.cuenta||'', cargo:c.cargo||'CONDUCTOR', contrato:c.contrato||'OBRA LABOR', basico:c.basico||1766300, bono:c.bono||966300}); nc++; } });
+  const idMap = {};
+  Object.entries(old.meses||{}).forEach(([k, m]) => {
+    if (db.meses[k] || k <= '2026-08') return;
+    const busetas = (m.busetas||[]).map(b => { const nb = {id:uid(), placa:b.placa, tipo:b.tipo, socio:b.socio||'', pctSocio:b.pctSocio||0, propietario:b.propietario||'', dias:b.dias||0, valorDia:b.valorDia||0, tarifaCliente:b.tarifaCliente||'', conductores:[],
+        deducciones:(b.deducciones||[]).filter(l => !/^alimentaci|sueldo conductor/i.test(l.concepto||'')).map(l => ({...l, id:uid()}))};
+      if (b.nomina && b.nomina.activa !== false){ const c = {id:uid(), nombre:b.nomina.conductor||'', basico:b.nomina.basico||0, dias:b.nomina.dias===''?b.dias:b.nomina.dias, bono:b.nomina.bono||0, alimentacion:b.nomina.alimentacion||0}; nb.conductores.push(c); idMap[k+'|'+norm(b.placa)] = {busId:nb.id, condId:c.id}; }
+      return nb; });
+    db.meses[k] = {tarifaCliente:m.tarifaCliente||db.config.tarifaCliente, pctDesc:m.pctDesc||db.config.pctDesc, mesNomina:shiftMes(k,1), notas:(m.notas||'') + ' (traído de la versión anterior)', busetas, repuestos:(m.repuestos||[]).map(r => ({...r, id:uid()})), cobro:m.cobro||nuevoCobro(), egresos:(m.egresos||[]).map(e => ({...e, id:uid()}))};
+    if (m.pagoJose && m.pagoJose.estado === 'pagado') db.jose.movs.push({id:uid(), fecha:m.pagoJose.fecha||finMes(k), tipo:'pago', valor:+m.pagoJose.valor||0, nota:'Pago traído de la versión anterior', mes:k});
+    nm++;
+  });
+  (old.desprendibles||[]).forEach(d => {
+    if (db.desprendibles.some(x => x.id === d.id)) return;
+    const a = idMap[d.mes+'|'+norm(d.placa)] || {};
+    db.desprendibles.push({id:d.id, cuentaMes: a.busId ? d.mes : '', busId:a.busId||'', condId:a.condId||'', mes:d.mes, fecha:d.fecha||'', medio:d.medio||'', ref:d.ref||'', conductor:d.conductor||'', cc:d.cc||'', cargo:d.cargo||'CONDUCTOR', contrato:d.contrato||'OBRA LABOR', cuenta:d.cuenta||'', placa:d.placa||'', periodo:d.periodo||periodoTxt(d.mes), conceptos:(d.conceptos||[]).map(c => ({...c, id:uid(), nom:false})), obs:d.obs||'', estado:d.estado||'pendiente'});
+    nd++;
+  });
+  const cl = (old.deudas||[]).find(x => x.id === 'claudia');
+  if (cl) (cl.pagos||[]).forEach(p => { if (p.cuota && p.cuota > 48 && !db.claudia.pagos.some(x => +x.cuota === +p.cuota)){ db.claudia.pagos.push({id:uid(), cuota:p.cuota, valor:p.valor, fecha:p.fecha, nota:p.nota||'', completa:!!p.completa}); ncl++; } });
+  db.meta.importadoViejo = true;
+  return `Traído: ${nm} meses, ${nd} desprendibles, ${nc} conductores, ${ncl} pagos de Claudia`;
+}
+
+/* ============ Cálculos ============ */
+function lineVal(l, b){
+  const dev = (+b.dias||0) * (+b.valorDia||0);
+  if (l.modo === 'pct') return dev * (+l.base||0) / 100;
+  if (l.modo === 'dias'){ const d = (l.dias === '' || l.dias == null) ? b.dias : l.dias; return (+l.base||0) / 30 * (+d||0); }
+  return +l.base || 0;
+}
+/* Sueldo del conductor = básico ÷ 30 × días + bono alimentación ÷ 30 × días.
+   La alimentación consumida se le descuenta y el resto se le paga en efectivo. */
+function calcCond(c){
+  const dias = +c.dias || 0;
+  const basico = (+c.basico||0) / 30 * dias, bono = (+c.bono||0) / 30 * dias;
+  const dev = basico + bono, alim = +c.alimentacion || 0;
+  return {dias, basico, bono, dev, alim, neto: dev - alim};
+}
+const repuestosDe = (m, placa) => sum((m.repuestos||[]).filter(r => norm(r.placa) === norm(placa)), r => r.valor);
+function calcBus(b, m){
+  const dev = (+b.dias||0) * (+b.valorDia||0);
+  const conds = (b.conductores||[]).map(c => ({c, k: calcCond(c)}));
+  const nomina = sum(conds, x => x.k.dev), alim = sum(conds, x => x.k.alim);
+  const virt = conds.map(({c,k}, i) => ({l:{id:c.id, concepto:`Nómina ${c.nombre || 'conductor ' + (i+1)} (básico + bono, ${k.dias} días)`, virtual:true}, v:k.dev}));
+  const lines = virt.concat((b.deducciones||[]).map(l => ({l, v: lineVal(l, b)})));
+  const ded = sum(lines, x => x.v), neto = dev - ded;
+  const tarifa = +(b.tarifaCliente || m.tarifaCliente || 0);
+  const fact = (+b.dias||0) * tarifa, pct = +m.pctDesc || 0, consig = fact * (1 - pct/100);
+  let gan = 0, socio = 0, rep = 0, base = neto;
+  if (b.tipo === 'propia') gan = neto;
+  else if (b.tipo === 'sociedad'){ rep = repuestosDe(m, b.placa); base = neto - rep; socio = base * (+b.pctSocio||0) / 100; gan = base - socio; }
+  else gan = consig - dev;
+  const seg = sum(lines.filter(x => !x.l.virtual && /segur|salud|pensi/i.test(x.l.concepto||'')), x => x.v);
+  return {dev, conds, nomina, alim, lines, ded, neto, tarifa, fact, consig, gan, socio, rep, base, cond: nomina + seg, ingreso: b.tipo === 'tercero' ? fact : dev};
+}
+function calcMes(m){
+  const buses = (m.busetas||[]).map(b => ({b, c: calcBus(b, m)}));
+  const fact = sum(buses, x => x.c.fact), pct = +m.pctDesc||0, desc = fact * pct / 100;
+  return {buses, fact, desc, consig: fact - desc, cond: sum(buses, x => x.c.cond), alim: sum(buses, x => x.c.alim),
+    gan: sum(buses, x => x.c.gan), socio: sum(buses, x => x.c.socio), rep: sum(m.repuestos||[], r => r.valor), dias: sum(buses, x => x.b.dias),
+    ingresos: sum(buses, x => x.c.ingreso)};
+}
+/* Egresos por categoría (contabilidad del mes) */
+const CATS = ['Nómina conductores (efectivo)','Alimentación','Seguridad social','Retención / descuento del cliente','Combustible','Administración','Pago a propietarios','Repuestos y mantenimiento','Otros'];
+function catDe(concepto){
+  const c = norm(concepto);
+  if (/segur|salud|pensi|afilia/.test(c)) return 'Seguridad social';
+  if (/reten|4x|descuento cliente/.test(c)) return 'Retención / descuento del cliente';
+  if (/combust|acpm|gasolin/.test(c)) return 'Combustible';
+  if (/admin/.test(c)) return 'Administración';
+  if (/repuest|soldad|llanta|manten|aceite|taller/.test(c)) return 'Repuestos y mantenimiento';
+  return 'Otros';
+}
+function statsMes(m){
+  const t = calcMes(m), cats = Object.fromEntries(CATS.map(c => [c, 0]));
+  t.buses.forEach(({b, c}) => {
+    if (b.tipo === 'tercero'){ cats['Retención / descuento del cliente'] += c.fact - c.consig; cats['Pago a propietarios'] += c.dev; return; }
+    c.conds.forEach(x => { cats['Nómina conductores (efectivo)'] += x.k.neto; cats['Alimentación'] += x.k.alim; });
+    c.lines.filter(x => !x.l.virtual).forEach(x => cats[catDe(x.l.concepto)] += x.v);
+    cats['Repuestos y mantenimiento'] += c.rep;
+  });
+  const egresos = sum(Object.values(cats));
+  return {t, cats, ingresos: t.ingresos, egresos, socio: t.socio, gan: t.gan};
+}
+function calcJose(m){
+  const J = norm(db.config.joseNombre), items = [];
+  (m.busetas||[]).forEach(b => {
+    const c = calcBus(b, m);
+    if (b.tipo === 'sociedad' && norm(b.socio) === J)
+      items.push({placa:b.placa, label:`${b.placa} · ${pctFmt(b.pctSocio)}% de la sociedad`, det:`Total a pagar ${money(c.neto)}${c.rep?` − repuestos ${money(c.rep)}`:''} = ${money(c.base)} × ${pctFmt(b.pctSocio)}%`, valor:c.socio});
+    if (b.tipo === 'tercero' && norm(b.propietario) === J)
+      items.push({placa:b.placa, label:`${b.placa} · pago como propietario`, det:`${b.dias} días × ${money(b.valorDia)} = ${money(c.dev)} − deducciones ${money(c.ded)}`, valor:c.neto});
+  });
+  return {items, total: sum(items, i => i.valor)};
+}
+/* Cuenta corriente con José: saldo > 0 = Jeison le debe a José; saldo < 0 = José le debe a Jeison */
+const MOV_TIPOS = {pago:{t:'Pago a José', s:-1, caja:'out'}, prestamo:{t:'Préstamo / adelanto a José', s:-1, caja:'out'}, abono:{t:'José abona / devuelve', s:1, caja:'in'}, ajuste:{t:'Ajuste (+ a favor de José)', s:1, caja:null}, ajusteN:{t:'Ajuste (− en contra de José)', s:-1, caja:null}};
+function joseLedger(){
+  const ev = [];
+  if (db.jose.inicial && db.jose.inicial.valor) ev.push({fecha:db.jose.inicial.fecha, desc:'Saldo inicial', nota:db.jose.inicial.nota, valor:+db.jose.inicial.valor, tipo:'inicial'});
+  Object.keys(db.meses).sort().forEach(k => { const r = calcJose(db.meses[k]); if (r.items.length) ev.push({fecha:finMes(k), desc:`Liquidación ${mesLabel(k)}`, nota:r.items.map(i => `${i.placa}: ${money(i.valor)}`).join(' · '), valor:r.total, tipo:'liq', mes:k}); });
+  db.jose.movs.forEach(mv => ev.push({fecha:mv.fecha, desc:MOV_TIPOS[mv.tipo]?.t || mv.tipo, nota:mv.nota, valor:(MOV_TIPOS[mv.tipo]?.s||-1) * (+mv.valor||0), tipo:mv.tipo, id:mv.id, mes:mv.mes, medio:mv.medio}));
+  ev.sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'') || (a.tipo==='inicial'?-1:b.tipo==='inicial'?1:a.tipo==='liq'?-1:1));
+  let s = 0; ev.forEach(e => { s += e.valor; e.saldo = s; });
+  return {ev, saldo: s};
+}
+const saldoTxt = s => Math.abs(s) < 1 ? 'Cuentas a paz y salvo' : s > 0 ? `Jeison le debe a José ${money(s)}` : `José le debe a Jeison ${money(-s)}`;
+/* Créditos: cuotas que siguen después del extracto y saldo estimado por amortización */
+function credInfo(c){
+  const pagos = (c.pagos||[]).slice().sort((a,b) => (a.fecha||'').localeCompare(b.fecha||''));
+  const iM = Math.pow(1 + (+c.tasa||0)/100, 1/12) - 1, capInt = (+c.capital||0) + (+c.intereses||0);
+  let saldo = +c.saldoCorte || 0;
+  pagos.forEach((p, i) => { saldo = i === 0 ? (+c.saldoDespues || saldo - (+c.capital||0)) : Math.max(0, saldo - Math.max(0, capInt - saldo * iM)); });
+  const proxN = (+c.cuota||1) + pagos.length, restantes = Math.max(0, (+c.plazo||0) - proxN + 1);
+  const proxFecha = addMonths(c.limite, pagos.length), finFecha = restantes ? addMonths(c.limite, pagos.length + restantes - 1) : (pagos.length ? pagos[pagos.length-1].fecha : c.limite);
+  const vencida = restantes > 0 && proxFecha < todayStr();
+  return {pagos, saldo, proxN, restantes, proxFecha, finFecha, vencida, pagado: sum(pagos, p => p.valor), avance: (+c.plazo ? (proxN - 1) / c.plazo * 100 : 0)};
+}
+const credActivo = (c, k) => c.desembolso.slice(0,7) <= k && k <= addMonths(c.limite, (+c.plazo - +c.cuota)).slice(0,7) && k >= c.desembolso.slice(0,7);
+/* Cuota mensual de créditos a cargo de las busetas en el mes k (aprox. con la cuota del extracto) */
+const cuotaCreditosMes = k => sum((db.creditos||[]).filter(c => c.pagador === 'busetas' && credActivo(c, k)), c => c.aPagar);
+
+/* Claudia */
+function pagosClaudia(){ return db.claudia.pagos.slice().sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'')); }
+function resumenClaudia(){
+  const d = db.claudia, pagos = pagosClaudia(), hoy = todayStr();
+  const used = new Set(pagos.filter(p => p.cuota).map(p => +p.cuota)); let next = 1;
+  pagos.forEach(p => { if (!p.cuota){ while (used.has(next)) next++; p._c = next; used.add(next); } else p._c = +p.cuota; });
+  const cuotas = []; let vencidas = 0, pagadas = 0, proxima = null;
+  for (let i = 1; i <= d.plan.n; i++){
+    const fecha = addMonths(d.plan.inicio, i-1), ps = pagos.filter(p => p._c === i), val = sum(ps, p => p.valor);
+    const estado = (val >= d.plan.valor - 1 || ps.some(p => p.completa)) ? 'pagada' : val > 0 ? 'parcial' : fecha < hoy ? 'vencida' : 'pendiente';
+    if (estado === 'pagada') pagadas++; if (estado === 'vencida') vencidas++;
+    if (!proxima && estado !== 'pagada') proxima = {n:i, fecha, estado};
+    cuotas.push({n:i, fecha, valor:d.plan.valor, pagado:val, estado, pagos:ps});
+  }
+  const pagado = sum(pagos, p => p.valor), saldo = sum(cuotas.filter(c => c.estado !== 'pagada'), c => c.valor - c.pagado);
+  return {pagos, cuotas, pagado, total: d.plan.n * d.plan.valor, saldo, vencidas, pagadas, proxima, vencidoValor: sum(cuotas.filter(c => c.estado==='vencida'), c => c.valor)};
+}
+/* Desprendibles anclados: cuenta (mes de servicio) + buseta + conductor */
+function despDe(k, b, c){ return db.desprendibles.find(d => d.cuentaMes === k && d.busId === b.id && d.condId === c.id); }
+function despTot(d){ const dev = sum(d.conceptos, c => c.dev), ded = sum(d.conceptos, c => c.ded); return {dev, ded, neto: dev - ded}; }
+function nomConceptos(k){
+  return [{id:uid(), desc:'Sueldo básico', dias:k.dias, dev:Math.round(k.basico), ded:0, nom:true},
+          {id:uid(), desc:'Bono de alimentación', dias:k.dias, dev:Math.round(k.bono), ded:0, nom:true},
+          ...(k.alim ? [{id:uid(), desc:'Alimentación consumida', dias:'', dev:0, ded:Math.round(k.alim), nom:true}] : [])];
+}
+function despDesactualizado(d){
+  if (!d.condId) return false;
+  const m = db.meses[d.cuentaMes]; const b = m && m.busetas.find(x => x.id === d.busId); const c = b && b.conductores.find(x => x.id === d.condId);
+  if (!c) return 'huérfano';
+  const k = calcCond(c), nomDev = sum(d.conceptos.filter(x => x.nom), x => x.dev), nomDed = sum(d.conceptos.filter(x => x.nom), x => x.ded);
+  return (Math.abs(nomDev - Math.round(k.dev)) > 2 || Math.abs(nomDed - Math.round(k.alim)) > 2 || norm(d.conductor) !== norm(c.nombre)) ? 'desactualizado' : false;
+}
+function generarDesp(k, b, c){
+  const m = db.meses[k], conf = db.config.conductores.find(x => norm(x.nombre) === norm(c.nombre)) || {};
+  const mesL = m.mesNomina || k;
+  const d = {id:uid(), cuentaMes:k, busId:b.id, condId:c.id, mes:mesL, fecha:'', medio:'', ref:'', conductor:c.nombre||'', cc:conf.cc||'', cargo:conf.cargo||'CONDUCTOR', contrato:conf.contrato||'OBRA LABOR', cuenta:conf.cuenta||'', placa:b.placa, periodo:periodoTxt(mesL), conceptos:nomConceptos(calcCond(c)), obs:'', estado:'pendiente'};
+  db.desprendibles.push(d); return d;
+}
+function actualizarDesp(d){
+  const m = db.meses[d.cuentaMes], b = m.busetas.find(x => x.id === d.busId), c = b.conductores.find(x => x.id === d.condId);
+  d.conceptos = nomConceptos(calcCond(c)).concat(d.conceptos.filter(x => !x.nom));
+  d.conductor = c.nombre; d.placa = b.placa;
+  const conf = db.config.conductores.find(x => norm(x.nombre) === norm(c.nombre)); if (conf){ d.cc ||= conf.cc; d.cuenta ||= conf.cuenta; }
+}
+/* Pagos y cierre del periodo */
+function periodoInfo(k){
+  const m = db.meses[k], st = statsMes(m), t = st.t, J = calcJose(m);
+  const cobro = m.cobro || nuevoCobro(), eg = m.egresos || [];
+  const nom = [];
+  t.buses.forEach(({b, c}) => c.conds.forEach(({c: cd, k: kk}, i) => { const d = despDe(k, b, cd); const pagado = !!(d && d.estado === 'cancelado');
+    nom.push({b, cd, i, n:c.conds.length, k:kk, d, pagado, aPagar: d ? despTot(d).neto : kk.neto, fecha: pagado ? d.fecha : '', desact: d ? despDesactualizado(d) : false}); }));
+  const sueltos = db.desprendibles.filter(d => d.cuentaMes === k && !nom.some(x => x.d && x.d.id === d.id));
+  const recibido = cobro.estado === 'recibido';
+  const nomTotal = sum(nom, x => x.aPagar), nomPag = sum(nom.filter(x => x.pagado), x => x.aPagar);
+  const josePagos = db.jose.movs.filter(mv => mv.mes === k && mv.tipo === 'pago');
+  const egPend = eg.filter(e => e.estado !== 'pagado');
+  return {k, m, st, t, J, cobro, recibido, eg, egPend, nom, sueltos, nomTotal, nomPag, nomPend: nomTotal - nomPag, nCond: nom.length, nPag: nom.filter(x => x.pagado).length, josePagos, activo: t.dias > 0 || nom.length > 0};
+}
+function cuadreMes(k){
+  const p = periodoInfo(k), t = p.t, st = p.st, out = [];
+  const add = (s, txt) => out.push({s, txt});
+  // 1. Identidad contable
+  const dif = st.ingresos - st.egresos - st.socio - st.gan;
+  add(Math.abs(dif) < 2 ? 'ok' : 'b', `Ingresos ${money(st.ingresos)} − egresos ${money(st.egresos)} − parte de José ${money(st.socio)} = ganancia Jeison <b>${money(st.gan)}</b>${Math.abs(dif) < 2 ? ' — cuadra al peso.' : ` — diferencia ${money(dif)}.`}`);
+  add('i', `Esta cuenta (servicio de <b>${mesLabel(k)}</b>) paga la nómina del mes laborado <b>${mesLabel(p.m.mesNomina || k)}</b>.`);
+  // 2. Busetas
+  t.buses.forEach(({b, c}) => {
+    if ((+b.dias||0) > 31) add('b', `${b.placa}: ${b.dias} días trabajados (más de 31).`);
+    if (b.tipo !== 'tercero' && c.neto < 0) add('w', `${b.placa} dejó <b>pérdida de ${money(-c.neto)}</b> (trabajó ${b.dias} días y los costos fueron ${money(c.ded)}).${b.tipo==='sociedad' ? ` A José le corresponden ${money(c.socio)}.` : ''}`);
+    if (b.tipo === 'tercero' && b.dias > 0 && !b.propietario) add('w', `${b.placa}: falta el nombre del propietario.`);
+    if (b.tipo !== 'tercero' && b.dias > 0 && !c.conds.length) add('w', `${b.placa}: trabajó ${b.dias} días y no tiene conductor registrado.`);
+  });
+  // 3. Conductores y desprendibles
+  p.nom.forEach(x => {
+    const who = `${x.b.placa} · ${x.cd.nombre || 'conductor ' + (x.i+1)}`;
+    if (!x.cd.nombre) add('w', `${who}: falta el nombre del conductor.`);
+    if (x.k.alim > x.k.bono + 1) add('w', `${who}: la alimentación consumida (${money(x.k.alim)}) supera el bono de alimentación (${money(x.k.bono)}).`);
+    if (!x.d) add('w', `${who}: no tiene desprendible (sueldo ${money(x.k.neto)}).`);
+    else if (x.desact) add('b', `${who}: el desprendible no coincide con la cuenta (${x.desact}). Ábralo y toque "Actualizar desde la cuenta".`);
+    else add(x.pagado ? 'ok' : 'w', `${who}: desprendible ${x.pagado ? `pagado el ${fechaCorta(x.d.fecha)}` : 'pendiente de pago'} — ${money(x.aPagar)}.`);
+  });
+  if (p.nCond){ const desp = sum(p.nom.filter(x => x.d), x => despTot(x.d).dev), cta = sum(p.nom.filter(x => x.d), x => x.k.dev);
+    if (p.nom.every(x => x.d)) add(Math.abs(desp - cta) < 3 ? 'ok' : 'b', `Suma de desprendibles (devengado ${money(desp)}) vs nómina de la cuenta (${money(sum(p.nom, x => x.k.dev))}).`); }
+  // 4. Repuestos
+  (p.m.repuestos||[]).forEach(r => { if (!r.desc || /sin descripci/i.test(r.desc) || !r.fecha) add('w', `Repuesto de ${money(r.valor)} sin descripción o sin fecha.`); });
+  // 5. Cobro
+  if (t.dias > 0){
+    if (!p.recibido) add('w', `Cobro al cliente pendiente: ${money(t.consig)}.`);
+    else { const d2 = (+p.cobro.valor||0) - t.consig; add(Math.abs(d2) < 2 ? 'ok' : 'w', `Cobro recibido el ${fechaCorta(p.cobro.fecha)}: ${money(p.cobro.valor)}${Math.abs(d2) < 2 ? ' — igual a lo esperado.' : ` — diferencia ${money(d2)} contra lo esperado.`}`); }
+  }
+  // 6. José
+  if (p.J.items.length) add('i', `Liquidación de José ${money(p.J.total)} registrada en su cuenta corriente. ${saldoTxt(joseLedger().saldo)}.`);
+  // 7. Otros pagos
+  { const cc = cuotaCreditosMes(k); if (cc) add('i', `Después de pagar las cuotas de los créditos a cargo de las busetas (${money(cc)}), a Jeison le quedan <b>${money(st.gan - cc)}</b>${st.gan - cc < 0 ? ' — <b>no alcanza</b> para cubrir los créditos este mes' : ''}. El crédito de Novexa no se descuenta.`); }
+  if (p.egPend.length) add('w', `${p.egPend.length} pago(s) del periodo pendientes: ${p.egPend.map(e => esc(e.concepto)).join(', ')}.`);
+  return out;
+}
+function libroCaja(){
+  const ev = [];
+  Object.keys(db.meses).forEach(k => { const m = db.meses[k];
+    if (m.cobro && m.cobro.estado === 'recibido') ev.push({fecha:m.cobro.fecha, tipo:'in', desc:'Pago del cliente (consignación busetas)', per:k, perTxt:'Servicio', valor:+m.cobro.valor||0, ref:m.cobro.ref});
+    (m.egresos||[]).filter(e => e.estado === 'pagado').forEach(e => ev.push({fecha:e.fecha, tipo:'out', desc:`${e.concepto}${e.beneficiario?' · '+e.beneficiario:''}`, per:k, perTxt:'Periodo', valor:+e.valor||0, ref:e.medio})); });
+  db.desprendibles.filter(d => d.estado === 'cancelado').forEach(d => ev.push({fecha:d.fecha, tipo:'out', desc:`Sueldo ${d.conductor}${d.placa?' ('+d.placa+')':''}`, per:d.mes, perTxt:'Laborado', valor:despTot(d).neto, ref:d.medio}));
+  (db.creditos||[]).filter(c => c.pagador === 'busetas').forEach(c => (c.pagos||[]).forEach(p => ev.push({fecha:p.fecha, tipo:'out', desc:`Cuota crédito BBVA …${c.contrato.slice(-4)}`, per:p.fecha.slice(0,7), perTxt:'Crédito', valor:+p.valor||0, ref:p.nota})));
+  db.jose.movs.forEach(mv => { const t = MOV_TIPOS[mv.tipo]; if (t && t.caja) ev.push({fecha:mv.fecha, tipo:t.caja, desc:t.t, per:mv.mes, perTxt:'Liquidación', valor:+mv.valor||0, ref:mv.medio}); });
+  ev.sort((a,b) => (a.fecha||'').localeCompare(b.fecha||'') || (a.tipo==='in'?-1:1));
+  let s = 0; ev.forEach(e => { s += e.tipo === 'in' ? e.valor : -e.valor; e.saldo = s; });
+  return ev;
+}
+
+/* ============ UI ============ */
+let ui = {tab:'mes', mes:null, despId:null, despQ:'', trazCond:'', st:{rapido:'12', desde:'', hasta:'', q:''}, abiertos:{}};
+const ultimoMes = () => { const ks = Object.keys(db.meses).sort(); return ks.length ? ks[ks.length-1] : mesActual(); };
+const inp = (k, val, attrs='') => { const isNum = attrs.startsWith('num '); return `<input class="i ${isNum?'num':''}" data-k="${k}" value="${esc(val)}" ${isNum ? 'inputmode="decimal" ' + attrs.slice(4) : attrs}>`; };
+const docBtn = (kind, id='', txt='📷 Imagen / PDF') => `<button class="btn sm" data-act="doc" data-kind="${kind}" data-id="${id}">${txt}</button>`;
+const medioList = () => `<datalist id="dl-medio">${MEDIOS.map(x => `<option>${x}</option>`).join('')}</datalist>`;
+const condList = () => `<datalist id="dl-cond">${db.config.conductores.map(x => `<option>${esc(x.nombre)}</option>`).join('')}</datalist>`;
+const icon = s => `<span class="ic ${s}">${{ok:'✓',w:'!',b:'✕',i:'i'}[s]}</span>`;
+
+function render(){
+  const ae = document.activeElement, key = ae && ae.dataset ? ae.dataset.k : null;
+  const selS = ae && ae.selectionStart, selE = ae && ae.selectionEnd;
+  document.getElementById('tabs').innerHTML = TABS.map(([k,t]) => `<button class="${ui.tab===k?'on':''}" data-act="tab" data-tab="${k}">${t}</button>`).join('');
+  document.getElementById('btnClaudia').classList.toggle('on', ui.tab === 'claudia');
+  document.getElementById('btnCred').classList.toggle('on', ui.tab === 'creditos');
+  document.getElementById('mesPick').value = ui.mes;
+  document.getElementById('mesnav').style.visibility = ['mes','desp','pagos','jose'].includes(ui.tab) ? 'visible' : 'hidden';
+  const v = ui.primera ? viewPrimera : ui.vacio ? viewVacio : {mes:viewMes, desp:viewDesp, pagos:viewPagos, jose:viewJose, stats:viewStats, ajustes:viewAjustes, claudia:viewClaudia, creditos:viewCreditos}[ui.tab] || viewMes;
+  const main = document.getElementById('main');
+  main.innerHTML = banners() + v();
+  if (key){ const el = main.querySelector(`[data-k="${CSS.escape(key)}"]`); if (el){ el.focus(); try{ if (selS != null) el.setSelectionRange(selS, selE); }catch(e){} } }
+}
+function viewPrimera(){
+  let local = null; try { const x = localStorage.getItem(LS_KEY); if (x) local = fix(JSON.parse(x)); } catch(e){}
+  return `<div class="card" style="max-width:760px;margin:0 auto"><h2>☁️ Pasemos sus cuentas a la nube</h2>
+    <p>La base de datos en la nube todavía está vacía. Elija cómo empezar (solo se hace una vez):</p>
+    <div class="box"><p style="margin-top:0"><span class="paso">1</span><b>Traer mis datos actuales</b> <span class="tag g">Recomendado</span></p>
+      <p class="small">En la versión anterior (el archivo que usaba en el computador) entre a <b>💾 Respaldo → ⤓ Descargar respaldo</b>. Después cargue aquí ese archivo <code>cuentas_busetas_respaldo_….json</code>.</p>
+      <label class="btn pri">⤒ Cargar respaldo (.json)<input type="file" accept=".json,application/json" hidden data-act="import"></label></div>
+    ${local ? `<div class="box"><p style="margin-top:0"><span class="paso">·</span><b>Usar los datos guardados en este navegador</b></p><p class="small">Encontré ${Object.keys(local.meses).length} meses detallados y ${local.desprendibles.length} desprendibles guardados aquí.</p><button class="btn" data-act="primera-local">Subir estos datos a la nube</button></div>` : ''}
+    <div class="box"><p style="margin-top:0"><span class="paso">2</span><b>Empezar con los datos del Excel</b></p>
+      <p class="small">Carga lo que venía incluido en la aplicación (agosto 2026, historial de la hoja GENERAL, cuotas de Claudia y créditos BBVA). Lo que registró después no aparecerá.</p>
+      <button class="btn" data-act="primera-seed">Empezar con los datos del Excel</button></div></div>`;
+}
+function viewVacio(){ return `<div class="card empty"><h2>Todavía no hay cuentas</h2><p class="muted">Jeison aún no ha subido las cuentas a la nube.</p></div>`; }
+function banners(){
+  let h = '';
+  if (window.ROL === 'lector') h += `<div class="banner info">👁 Modo solo lectura: puede ver todo y descargar documentos, pero los cambios no se guardan.</div>`;
+  const N = window.NUBE;
+  if (N && N.error) h += `<div class="banner">⚠ ${esc(N.error)}</div>`;
+  if (N && N.tamano > 800000) h += `<div class="banner">⚠ Los datos ocupan ${num(N.tamano/1024)} KB de máximo 1.000 KB por documento. Avísele a quien le ayuda con la app para dividirlos.</div>`;
+  return h;
+  /* (versión anterior: avisos de respaldo local) */
+  try { const old = localStorage.getItem(LS_OLD); if (old && !db.meta.importadoViejo && !db.meta.ignorarViejo){ const o = JSON.parse(old);
+    const nm = Object.keys(o.meses||{}).filter(k => k > '2026-08').length, nd = (o.desprendibles||[]).length;
+    if (nm || nd || (o.config?.conductores||[]).some(c => c.nombre && c.nombre !== 'JOSE BUITRAGO'))
+      h += `<div class="banner info">📦 Encontré datos de la versión anterior de esta herramienta en este navegador (${nm} meses posteriores a agosto 2026, ${nd} desprendibles, conductores con cédula). <button class="btn sm pri" data-act="viejo-traer">Traerlos</button><button class="btn sm" data-act="viejo-ignorar">No, gracias</button></div>`; } } catch(e){}
+  if (fileHandle && fileNeedsPerm) return h + `<div class="banner">📁 Hay un archivo de datos vinculado y el navegador pide permiso para seguir guardando en él. <button class="btn sm" data-act="file-reconnect">Dar permiso</button></div>`;
+  if (fileHandle) return h;
+  const last = db.meta.lastBackup ? new Date(db.meta.lastBackup) : null, dias = last ? Math.floor((Date.now() - last) / 864e5) : null;
+  const pend = (db.meta.cambios||0) - (db.meta.cambiosEnRespaldo||0);
+  if (!lsOk) return h + `<div class="banner">⚠ El navegador no está dejando guardar datos. Descargue un respaldo. <button class="btn sm" data-act="backup">Descargar respaldo</button></div>`;
+  if (pend > 0 && (dias === null || dias >= 7)) h += `<div class="banner">💾 ${last ? `Último respaldo hace ${dias} días.` : 'Aún no ha hecho un respaldo.'} Los datos viven en este navegador; descargue un respaldo o vincule un archivo (Ajustes). <button class="btn sm" data-act="backup">Descargar respaldo</button></div>`;
+  return h;
+}
+
+/* ---------- Cuenta del mes ---------- */
+function viewMes(){
+  const m = db.meses[ui.mes];
+  if (!m){
+    const prev = Object.keys(db.meses).filter(k => k < ui.mes).sort().pop() || Object.keys(db.meses).sort().pop();
+    const hist = db.historico.find(h => h.mes === ui.mes);
+    return `<div class="card empty"><h2>${mesLabel(ui.mes)}</h2>
+      <p class="muted">Este mes todavía no tiene cuenta detallada.${hist ? ' Tiene un <b>resumen de la hoja GENERAL</b> (ver Estadísticas e historial).' : ''}</p>
+      <div class="row" style="justify-content:center">
+        ${prev ? `<button class="btn pri" data-act="mes-crear" data-from="${prev}">Crear copiando ${mesLabel(prev)}</button>` : ''}
+        <button class="btn" data-act="mes-crear" data-from="">Crear desde la plantilla</button>
+        ${hist ? `<button class="btn" data-act="tab" data-tab="stats">Ver historial</button>` : ''}
+      </div><p class="small muted" style="margin-top:14px">Al copiar se traen busetas, conductores y valores; luego ajuste días, alimentación y combustible.</p></div>`;
+  }
+  const st = statsMes(m), t = st.t, checks = cuadreMes(ui.mes);
+  const nw = checks.filter(c => c.s === 'w').length, nb = checks.filter(c => c.s === 'b').length;
+  let h = `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Cuenta de ${mesLabel(ui.mes)} <span class="small muted" style="font-weight:400">(mes de servicio)</span></h2>
+      <div class="row">${docBtn('resumen')}<button class="btn sm" data-act="plantilla-guardar">Usar como plantilla</button><button class="btn sm warn" data-act="mes-borrar">Borrar mes</button></div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Ingresos (${num(t.dias)} días)</div><div class="v">${money(st.ingresos)}</div></div>
+      <div class="kpi"><div class="l">Egresos</div><div class="v">${money(st.egresos)}</div></div>
+      <div class="kpi"><div class="l">Parte de José</div><div class="v">${money(st.socio)}</div></div>
+      <div class="kpi ${st.gan>=0?'good':'bad'}"><div class="l">Ganancia Jeison</div><div class="v">${money(st.gan)}</div></div>
+      ${(() => { const cc = cuotaCreditosMes(ui.mes); return cc ? `<div class="kpi ${st.gan-cc>=0?'good':'bad'}"><div class="l">Después de créditos</div><div class="v">${money(st.gan - cc)}</div><div class="small muted">− cuotas ${money(cc)}</div></div>` : ''; })()}
+    </div>
+    <div class="card"><div class="row between"><h3 style="margin:0">✅ Cuadre y cierre del mes</h3><span>${nb ? `<span class="tag b">${nb} por corregir</span> ` : ''}${nw ? `<span class="tag w">${nw} pendientes</span>` : '<span class="tag g">Todo en orden</span>'}</span></div>
+      <ul class="checks" style="margin-top:6px">${checks.map(c => `<li>${icon(c.s)}<div>${c.txt}</div></li>`).join('')}</ul></div>
+    <div class="card"><div class="fgrid">
+      <label class="f"><span>Tarifa cliente por día</span>${inp('m-tarifa', num(m.tarifaCliente), 'num data-act="mes-field" data-field="tarifaCliente"')}</label>
+      <label class="f"><span>% descuento consignación</span>${inp('m-pct', pctFmt(m.pctDesc), 'num data-act="mes-field" data-field="pctDesc"')}</label>
+      <label class="f"><span>Paga la nómina del mes</span><input type="month" class="i" data-k="m-nom" value="${m.mesNomina||''}" data-act="mes-field" data-field="mesNomina"></label>
+      <label class="f" style="grid-column:span 2;min-width:220px"><span>Notas del mes</span>${inp('m-notas', m.notas||'', 'data-act="mes-field" data-field="notas"')}</label>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Buseta</th><th>Tipo</th><th class="n">Días</th><th class="n">Ingreso</th><th class="n">Total a pagar</th><th class="n">Parte José</th><th class="n">Ganancia Jeison</th></tr></thead>
+      <tbody>${t.buses.map(({b,c}) => `<tr><td><span class="placa">${esc(b.placa)}</span></td><td>${tipoTag(b)}</td><td class="n">${b.dias}</td><td class="n">${money(c.ingreso)}</td><td class="n">${money(c.neto)}</td><td class="n">${c.socio?money(c.socio):''}</td><td class="n"><b style="color:${c.gan<0?'var(--bad)':'inherit'}">${money(c.gan)}</b></td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="2">Total</td><td class="n">${t.dias}</td><td class="n">${money(st.ingresos)}</td><td class="n">${money(sum(t.buses,x=>x.c.neto))}</td><td class="n">${money(st.socio)}</td><td class="n">${money(st.gan)}</td></tr></tfoot>
+    </table></div></div>`;
+  h += t.buses.map(({b,c}) => busCard(b, c, m)).join('');
+  h += `<div class="row" style="margin-bottom:14px"><button class="btn" data-act="bus-add">＋ Agregar buseta</button></div>`;
+  h += repuestosCard(m);
+  return h + condList() + `<datalist id="dl-conc">${['Retención en la fuente','Seguridad conductor','Administración','Combustible','Repuestos','Afiliación conductor','Soldadura','Lavado','Otro'].map(x => `<option>${x}</option>`).join('')}</datalist>`;
+}
+function tipoTag(b){
+  if (b.tipo === 'sociedad') return `<span class="tag w">Sociedad · ${esc(b.socio||'socio')} ${pctFmt(b.pctSocio)}%</span>`;
+  if (b.tipo === 'tercero') return `<span class="tag bl">Tercero · ${esc(b.propietario||'propietario')}</span>`;
+  return `<span class="tag g">Propia</span>`;
+}
+function busCard(b, c, m){
+  const id = b.id;
+  return `<div class="card bus ${b.tipo}">
+    <div class="row between" style="margin-bottom:10px"><div class="row"><span class="placa" style="font-size:16px">${esc(b.placa)}</span> ${tipoTag(b)}</div>
+      <div class="row">${docBtn('bus', id)}<button class="btn sm ghost" data-act="bus-up" data-id="${id}" title="Subir">↑</button><button class="btn sm warn" data-act="bus-del" data-id="${id}">Quitar</button></div></div>
+    <div class="fgrid">
+      <label class="f"><span>Placa</span>${inp(id+'placa', b.placa, `data-act="bus-field" data-id="${id}" data-field="placa"`)}</label>
+      <label class="f"><span>Tipo</span><select class="i" data-k="${id}tipo" data-act="bus-field" data-id="${id}" data-field="tipo">
+        <option value="propia" ${b.tipo==='propia'?'selected':''}>Propia (mía)</option><option value="sociedad" ${b.tipo==='sociedad'?'selected':''}>Sociedad (con socio)</option><option value="tercero" ${b.tipo==='tercero'?'selected':''}>De tercero</option></select></label>
+      ${b.tipo==='sociedad' ? `<label class="f"><span>Socio</span>${inp(id+'socio', b.socio, `data-act="bus-field" data-id="${id}" data-field="socio"`)}</label><label class="f"><span>% del socio</span>${inp(id+'pct', pctFmt(b.pctSocio), `num data-act="bus-field" data-id="${id}" data-field="pctSocio"`)}</label>` : ''}
+      ${b.tipo==='tercero' ? `<label class="f"><span>Propietario</span>${inp(id+'prop', b.propietario, `data-act="bus-field" data-id="${id}" data-field="propietario"`)}</label><label class="f"><span>Tarifa cliente/día</span>${inp(id+'tc', b.tarifaCliente?num(b.tarifaCliente):'', `num placeholder="${num(m.tarifaCliente)}" data-act="bus-field" data-id="${id}" data-field="tarifaCliente"`)}</label>` : ''}
+      <label class="f"><span>Días trabajados</span>${inp(id+'dias', b.dias, `num data-act="bus-field" data-id="${id}" data-field="dias"`)}</label>
+      <label class="f"><span>${b.tipo==='tercero'?'Valor día al propietario':'Valor día'}</span>${inp(id+'vd', num(b.valorDia), `num data-act="bus-field" data-id="${id}" data-field="valorDia"`)}</label>
+    </div>
+    ${b.tipo !== 'tercero' || c.conds.length ? condTable(b, c) : `<div class="row" style="margin-bottom:10px"><button class="chip" data-act="cond-add" data-id="${id}">＋ Yo le pago el conductor de esta buseta</button></div>`}
+    <div class="tw"><table class="ed">
+      <thead><tr><th style="min-width:170px">Concepto</th><th style="width:160px">Cómo se calcula</th><th style="width:140px" class="n">Valor base</th><th style="width:70px" class="n">Días</th><th class="n" style="width:130px">Valor</th><th style="width:30px"></th></tr></thead>
+      <tbody>
+        <tr style="background:#faf8f2"><td><b>Devengado</b> (valor día × días)</td><td></td><td class="n">${money(b.valorDia)}</td><td class="n">${b.dias}</td><td class="n"><b>${money(c.dev)}</b></td><td></td></tr>
+        ${c.lines.map(({l,v}) => l.virtual ? `<tr class="virt"><td colspan="4">↳ ${esc(l.concepto)} <span class="tag">de la tabla de conductores</span></td><td class="n">${money(v)}</td><td></td></tr>` : `<tr>
+          <td><input class="i" list="dl-conc" data-k="${l.id}c" value="${esc(l.concepto)}" data-act="ded-field" data-bus="${id}" data-id="${l.id}" data-field="concepto"></td>
+          <td><select class="i" data-k="${l.id}m" data-act="ded-field" data-bus="${id}" data-id="${l.id}" data-field="modo"><option value="fijo" ${l.modo==='fijo'?'selected':''}>Valor fijo $</option><option value="pct" ${l.modo==='pct'?'selected':''}>% del devengado</option><option value="dias" ${l.modo==='dias'?'selected':''}>Mensual ÷ 30 × días</option></select></td>
+          <td>${inp(l.id+'b', l.modo==='pct'?pctFmt(l.base):num(l.base), `num data-act="ded-field" data-bus="${id}" data-id="${l.id}" data-field="base"`)}</td>
+          <td>${l.modo==='dias' ? inp(l.id+'d', l.dias, `num placeholder="${b.dias}" data-act="ded-field" data-bus="${id}" data-id="${l.id}" data-field="dias"`) : ''}</td>
+          <td class="n">${money(v)}</td><td><button class="x" data-act="ded-del" data-bus="${id}" data-id="${l.id}" title="Quitar">×</button></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="row" style="margin-top:8px;gap:6px"><span class="small muted">Agregar:</span>${['Retención en la fuente','Seguridad conductor','Administración','Combustible','Repuestos','Otro'].map(x => `<button class="chip" data-act="ded-add" data-bus="${id}" data-c="${x}">＋ ${x}</button>`).join('')}</div>
+    <div class="tot">
+      <div><span>Devengado</span><b>${money(c.dev)}</b></div><div><span>Deducciones</span><b>${money(c.ded)}</b></div>
+      <div class="${c.neto<0?'neg':''}"><span>Total a pagar${b.tipo==='tercero'?' al propietario':''}</span><b>${money(c.neto)}</b></div>
+      ${b.tipo==='sociedad' ? `<div class="${c.socio<0?'neg':''}"><span>Parte ${esc(b.socio||'socio')}</span><b>${money(c.socio)}</b></div>` : ''}
+      <div class="hl ${c.gan<0?'neg':''}"><span>Ganancia Jeison</span><b>${money(c.gan)}</b></div>
+    </div>
+    <div class="explain">${b.tipo === 'propia' ? 'Buseta propia: la ganancia es el total a pagar (devengado − deducciones).' : b.tipo === 'sociedad' ? `Sociedad: (total a pagar ${money(c.neto)}${c.rep?` − repuestos ${money(c.rep)}`:''}) = ${money(c.base)}; ${pctFmt(b.pctSocio)}% para ${esc(b.socio||'el socio')} y el resto para Jeison.` : `Tercero: el cliente paga ${b.dias} días × ${money(c.tarifa)} = ${money(c.fact)}, menos ${pctFmt(m.pctDesc)}% = ${money(c.consig)}; menos lo devengado por el propietario ${money(c.dev)} = ganancia.`}</div>
+  </div>`;
+}
+function condTable(b, c){
+  const id = b.id, mesN = db.meses[ui.mes].mesNomina || ui.mes;
+  return `<div class="box"><div class="row between" style="margin-bottom:6px"><b>👤 Conductores · sueldo del mes laborado ${mesLabel(mesN)}</b><span class="small muted">Sueldo = básico ÷ 30 × días + bono ÷ 30 × días · se paga en efectivo el sueldo − alimentación</span></div>
+    ${c.conds.length ? `<div class="tw"><table class="ed"><thead><tr><th style="min-width:170px">Conductor</th><th class="n" style="width:120px">Básico mensual</th><th class="n" style="width:70px">Días</th><th class="n" style="width:120px">Bono alim. mensual</th><th class="n" style="width:120px">Alimentación consumida</th><th class="n">Sueldo</th><th class="n">Pagar en efectivo</th><th>Desprendible</th><th style="width:30px"></th></tr></thead><tbody>
+      ${c.conds.map(({c: cd, k}) => { const d = despDe(ui.mes, b, cd), des = d && despDesactualizado(d); return `<tr>
+        <td><input class="i" list="dl-cond" data-k="${cd.id}n" value="${esc(cd.nombre)}" placeholder="Nombre del conductor" data-act="cd-field" data-bus="${id}" data-id="${cd.id}" data-field="nombre"></td>
+        <td>${inp(cd.id+'b', num(cd.basico), `num data-act="cd-field" data-bus="${id}" data-id="${cd.id}" data-field="basico"`)}</td>
+        <td>${inp(cd.id+'d', cd.dias, `num data-act="cd-field" data-bus="${id}" data-id="${cd.id}" data-field="dias"`)}</td>
+        <td>${inp(cd.id+'o', num(cd.bono), `num data-act="cd-field" data-bus="${id}" data-id="${cd.id}" data-field="bono"`)}</td>
+        <td>${inp(cd.id+'a', num(cd.alimentacion), `num data-act="cd-field" data-bus="${id}" data-id="${cd.id}" data-field="alimentacion"`)}</td>
+        <td class="n" title="Básico ${money(k.basico)} + bono ${money(k.bono)}">${money(k.dev)}</td><td class="n"><b>${money(k.neto)}</b></td>
+        <td class="nowrap">${!d ? `<button class="chip solid" data-act="desp-gen" data-bus="${id}" data-id="${cd.id}">⤓ Generar</button>` : des ? `<span class="tag b">No coincide</span> <button class="chip" data-act="desp-open" data-id="${d.id}">Abrir</button>` : `${d.estado==='cancelado'?`<span class="tag g">Pagado ${fechaCorta(d.fecha)}</span>`:'<span class="tag w">Por pagar</span>'} <button class="chip" data-act="desp-open" data-id="${d.id}">Abrir</button>`}</td>
+        <td><button class="x" data-act="cond-del" data-bus="${id}" data-id="${cd.id}" title="Quitar conductor">×</button></td></tr>`; }).join('')}
+      </tbody>${c.conds.length > 1 ? `<tfoot><tr><td>Total ${c.conds.length} conductores</td><td></td><td class="n">${sum(c.conds, x => x.k.dias)}</td><td></td><td class="n">${money(c.alim)}</td><td class="n">${money(c.nomina)}</td><td class="n">${money(c.nomina - c.alim)}</td><td colspan="2"></td></tr></tfoot>` : ''}</table></div>` : '<p class="small muted">Sin conductores.</p>'}
+    <div class="row" style="margin-top:8px;gap:6px"><button class="chip" data-act="cond-add" data-id="${id}">＋ Agregar ${c.conds.length ? 'otro ' : ''}conductor</button>${c.conds.length && c.conds.some(x => !despDe(ui.mes, b, x.c)) ? `<button class="chip solid" data-act="desp-gen-bus" data-id="${id}">⤓ Generar desprendibles de ${esc(b.placa)}</button>` : ''}</div></div>`;
+}
+function repuestosCard(m){
+  const placas = (m.busetas||[]).map(b => b.placa);
+  return `<div class="card"><div class="row between"><h3 style="margin:0">Repuestos de la sociedad</h3><button class="btn sm" data-act="rep-add">＋ Agregar</button></div>
+    <p class="small muted" style="margin:4px 0 8px">Se restan del total de la buseta en sociedad antes de repartir con el socio (hoja LIQUIDACION SYS969, "DESCUENTOS REPUESTOS").</p>
+    ${(m.repuestos||[]).length ? `<div class="tw"><table class="ed"><thead><tr><th style="width:150px">Fecha</th><th>Descripción</th><th style="width:120px">Buseta</th><th class="n" style="width:150px">Valor</th><th style="width:30px"></th></tr></thead><tbody>
+    ${m.repuestos.map(r => `<tr><td><input type="date" class="i" data-k="${r.id}f" value="${esc(r.fecha)}" data-act="rep-field" data-id="${r.id}" data-field="fecha"></td>
+      <td>${inp(r.id+'d', r.desc, `data-act="rep-field" data-id="${r.id}" data-field="desc"`)}</td>
+      <td><select class="i" data-k="${r.id}p" data-act="rep-field" data-id="${r.id}" data-field="placa">${placas.map(p => `<option ${p===r.placa?'selected':''}>${esc(p)}</option>`).join('')}</select></td>
+      <td>${inp(r.id+'v', num(r.valor), `num data-act="rep-field" data-id="${r.id}" data-field="valor"`)}</td><td><button class="x" data-act="rep-del" data-id="${r.id}">×</button></td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="3">Total repuestos</td><td class="n">${money(sum(m.repuestos, r => r.valor))}</td><td></td></tr></tfoot></table></div>` : '<p class="muted small">Sin repuestos este mes.</p>'}</div>`;
+}
+
+/* ---------- Desprendibles ---------- */
+function viewDesp(){
+  const q = norm(ui.despQ);
+  const list = db.desprendibles.filter(d => !q || norm(`${d.conductor} ${mesLabel(d.mes)} ${d.placa}`).includes(q)).sort((a,b) => (b.mes+(b.placa||'')).localeCompare(a.mes+(a.placa||'')));
+  const sel = db.desprendibles.find(d => d.id === ui.despId);
+  return `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Desprendibles de pago</h2><button class="btn" data-act="desp-new">＋ Desprendible suelto</button></div>
+  <p class="small muted" style="margin-top:-6px">Lo normal es generarlos desde la tabla de conductores de cada buseta (Cuenta del mes): así quedan <b>anclados</b> a la buseta y se pueden hacer dos o más por buseta.</p>
+  <div class="split" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
+    <div class="card"><input class="i" placeholder="Buscar conductor, mes, placa…" data-k="despq" data-act="desp-q" value="${esc(ui.despQ)}">
+      <div style="margin-top:8px;max-height:620px;overflow:auto">${list.length ? list.map(d => { const t = despTot(d), des = despDesactualizado(d); return `<div class="li ${d.id===ui.despId?'on':''}" data-act="desp-sel" data-id="${d.id}"><div style="flex:1;min-width:0"><b>${esc(d.conductor||'(sin nombre)')}</b><div class="small muted">Laborado ${mesLabel(d.mes)}${d.placa?' · '+esc(d.placa):''}${d.cuentaMes?'':' · suelto'}</div></div><div class="right"><b class="nowrap">${money(t.neto)}</b><div>${des?'<span class="tag b">No coincide</span>':d.estado==='cancelado'?`<span class="tag g">Pagado ${fechaCorta(d.fecha)}</span>`:'<span class="tag w">Por pagar</span>'}</div></div></div>`; }).join('') : '<p class="muted small" style="padding:10px 4px">No hay desprendibles' + (q?' con esa búsqueda':'') + '.</p>'}</div></div>
+    <div>${sel ? despEditor(sel) : `<div class="card empty"><p class="muted">Seleccione un desprendible.</p></div>`}</div>
+  </div>`;
+}
+function despEditor(d){
+  const t = despTot(d), id = d.id, des = despDesactualizado(d);
+  const anc = d.cuentaMes ? (() => { const m = db.meses[d.cuentaMes], b = m && m.busetas.find(x => x.id === d.busId); const i = b ? b.conductores.findIndex(x => x.id === d.condId) : -1; return `Anclado a la <b>cuenta de ${mesLabel(d.cuentaMes)}</b> · buseta <b>${esc(d.placa)}</b> · conductor ${i+1} de ${b ? b.conductores.length : '?'}`; })() : 'Desprendible suelto (no anclado a una buseta).';
+  return `<div class="card">
+    <div class="row between" style="margin-bottom:6px"><h3 style="margin:0">Desprendible · laborado ${mesLabel(d.mes)}</h3>
+      <div class="row">${docBtn('desp', id)}<button class="btn sm warn" data-act="desp-del" data-id="${id}">Borrar</button></div></div>
+    <div class="small muted" style="margin-bottom:10px">🔗 ${anc} ${d.cuentaMes ? `<button class="chip" data-act="ir-mes" data-mes="${d.cuentaMes}" data-tab="mes">ver cuenta</button>` : ''}</div>
+    ${des ? `<div class="banner" style="margin-bottom:12px">⚠ Este desprendible ${des === 'huérfano' ? 'quedó sin buseta/conductor (se borró de la cuenta).' : 'no coincide con la tabla de conductores de la cuenta.'} ${des !== 'huérfano' ? `<button class="btn sm pri" data-act="desp-upd" data-id="${id}">Actualizar desde la cuenta</button>` : ''}</div>` : ''}
+    <div class="fgrid">
+      <label class="f"><span>Conductor</span><input class="i" list="dl-cond" data-k="dpc" value="${esc(d.conductor)}" ${d.condId?'disabled title="Se cambia en la cuenta del mes"':''} data-act="desp-field" data-field="conductor"></label>
+      <label class="f"><span>Cédula</span>${inp('dpcc', d.cc, 'data-act="desp-field" data-field="cc"')}</label>
+      <label class="f"><span>Cargo</span>${inp('dpcar', d.cargo, 'data-act="desp-field" data-field="cargo"')}</label>
+      <label class="f"><span>Contrato</span>${inp('dpcon', d.contrato, 'data-act="desp-field" data-field="contrato"')}</label>
+      <label class="f"><span>Cuenta bancaria</span>${inp('dpcta', d.cuenta, 'data-act="desp-field" data-field="cuenta"')}</label>
+      <label class="f"><span>Mes laborado</span><input type="month" class="i" data-k="dpm" value="${d.mes}" data-act="desp-field" data-field="mes"></label>
+      <label class="f"><span>Período</span>${inp('dpp', d.periodo, 'data-act="desp-field" data-field="periodo"')}</label>
+      <label class="f"><span>Buseta</span>${inp('dppl', d.placa, `data-act="desp-field" data-field="placa" ${d.busId?'disabled':''}`)}</label>
+    </div>
+    <div class="box"><b class="small">💵 Pago</b><div class="fgrid" style="margin:6px 0 0">
+      <label class="f"><span>Estado</span><select class="i" data-k="dpe" data-act="desp-field" data-field="estado"><option value="pendiente" ${d.estado!=='cancelado'?'selected':''}>Por pagar</option><option value="cancelado" ${d.estado==='cancelado'?'selected':''}>Pagado (cancelado)</option></select></label>
+      <label class="f"><span>Fecha en que se pagó</span><input type="date" class="i" data-k="dpf" value="${esc(d.fecha)}" data-act="desp-field" data-field="fecha"></label>
+      <label class="f"><span>Medio de pago</span><input class="i" list="dl-medio" data-k="dpmd" value="${esc(d.medio||'')}" data-act="desp-field" data-field="medio"></label>
+      <label class="f"><span>Referencia</span>${inp('dpref', d.ref||'', 'data-act="desp-field" data-field="ref"')}</label></div>
+      ${d.estado==='cancelado' && d.fecha ? `<div class="small muted" style="margin-top:6px">Sueldo de <b>${mesLabel(d.mes)}</b> pagado el <b>${fechaLarga(d.fecha)}</b>.</div>` : ''}</div>
+    <div class="tw"><table class="ed"><thead><tr><th>Concepto</th><th class="n" style="width:70px">Días</th><th class="n" style="width:140px">Devengado</th><th class="n" style="width:140px">Deducción</th><th style="width:30px"></th></tr></thead><tbody>
+      ${d.conceptos.map(c => c.nom ? `<tr class="virt"><td>${esc(c.desc)} <span class="tag">de la cuenta</span></td><td class="n">${c.dias||''}</td><td class="n">${c.dev?money(c.dev):''}</td><td class="n">${c.ded?money(c.ded):''}</td><td></td></tr>` : `<tr><td><input class="i" list="dl-dc" data-k="${c.id}x" value="${esc(c.desc)}" data-act="dc-field" data-id="${c.id}" data-field="desc"></td>
+        <td>${inp(c.id+'d', c.dias, `num data-act="dc-field" data-id="${c.id}" data-field="dias"`)}</td>
+        <td>${inp(c.id+'v', c.dev?num(c.dev):'', `num data-act="dc-field" data-id="${c.id}" data-field="dev"`)}</td>
+        <td>${inp(c.id+'e', c.ded?num(c.ded):'', `num data-act="dc-field" data-id="${c.id}" data-field="ded"`)}</td>
+        <td><button class="x" data-act="dc-del" data-id="${c.id}">×</button></td></tr>`).join('')}
+    </tbody><tfoot><tr><td>Total</td><td></td><td class="n">${money(t.dev)}</td><td class="n">${money(t.ded)}</td><td></td></tr></tfoot></table></div>
+    <datalist id="dl-dc">${['Sueldo básico','Bono de alimentación','Adelanto de nómina','Alimentación consumida','Salud','Pensión','Préstamo','Celular','Bonificación','Horas extra','Daño / descuento'].map(x=>`<option>${x}</option>`).join('')}</datalist>
+    <div class="row" style="gap:6px;margin-top:8px"><span class="small muted">Agregar:</span>
+      ${[['Adelanto de nómina','ded'],['Préstamo','ded'],['Salud','ded'],['Pensión','ded'],['Otro descuento','ded'],['Bonificación','dev'],['Horas extra','dev']].map(([x,k]) => `<button class="chip" data-act="dc-add" data-c="${x}" data-kind="${k}">＋ ${x}</button>`).join('')}</div>
+    <label class="f" style="margin-top:10px"><span>Observaciones</span><textarea class="i" rows="2" data-k="dpo" data-act="desp-field" data-field="obs">${esc(d.obs)}</textarea></label>
+    <div class="tot"><div><span>Devengado</span><b>${money(t.dev)}</b></div><div><span>Deducciones</span><b>${money(t.ded)}</b></div><div class="hl"><span>Neto a pagar</span><b>${money(t.neto)}</b></div></div>
+  </div>${condList()}${medioList()}`;
+}
+
+/* ---------- Pagos y cierre ---------- */
+const EG_CHIPS = ['Seguridad social (PILA)','Restaurante (alimentación)','Combustible','Administración','Pago propietario','Otro'];
+function viewPagos(){
+  const P = Object.keys(db.meses).sort().map(periodoInfo).filter(p => p.activo);
+  const porCobrar = sum(P.filter(p => !p.recibido && p.t.dias > 0), p => p.t.consig);
+  const porPagar = sum(P, p => p.nomPend);
+  const anticipos = P.filter(p => !p.recibido && p.nomPag > 0), anticipado = sum(anticipos, p => p.nomPag);
+  const ultRec = P.filter(p => p.recibido).pop(), jl = joseLedger();
+  let h = `<h2>Pagos y cierre</h2>
+  <p class="small muted" style="margin-top:-6px">Cada cuenta es un <b>mes de servicio</b>; su plata paga la nómina de un <b>mes laborado</b> (normalmente el siguiente). Aquí queda cuándo llegó y cuándo salió cada peso.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Por cobrar al cliente</div><div class="v">${money(porCobrar)}</div><div class="small muted">${P.filter(p => !p.recibido && p.t.dias > 0).map(p => mesShort(p.k)).join(', ') || 'Nada pendiente'}</div></div>
+    <div class="kpi ${porPagar>0?'bad':''}"><div class="l">Sueldos por pagar</div><div class="v">${money(porPagar)}</div></div>
+    <div class="kpi"><div class="l">Cuenta corriente José</div><div class="v" style="font-size:16px">${saldoTxt(jl.saldo)}</div></div>
+    <div class="kpi"><div class="l">Sueldos pagados por adelantado</div><div class="v">${money(anticipado)}</div><div class="small muted">De cuentas que el cliente aún no paga</div></div>
+  </div>
+  ${ultRec || anticipos.length ? `<div class="banner info" style="display:block">${ultRec ? `📥 El cliente ya pagó hasta el servicio de <b>${mesLabel(ultRec.k)}</b> (recibido el ${fechaLarga(ultRec.cobro.fecha)}).` : ''}${anticipos.map(p => `<br>👷 Ya pagó <b>${money(p.nomPag)}</b> en sueldos de la cuenta de <b>${mesLabel(p.k)}</b> (laborado ${mesLabel(p.m.mesNomina)}) y el cliente <b>aún no ha pagado</b> esa cuenta.`).join('')}</div>` : ''}
+  <div class="card"><h3>Meses</h3><div class="tw"><table>
+    <thead><tr><th>Cuenta (servicio)</th><th>Nómina (laborado)</th><th class="n">Debe consignar</th><th>Cobro</th><th class="n">Sueldos</th><th>Pagados</th><th>Otros pagos</th><th>Cierre</th></tr></thead>
+    <tbody>${P.slice().reverse().map(p => { const ch = cuadreMes(p.k), malo = ch.filter(c => c.s === 'b' || c.s === 'w').length; return `<tr class="li ${p.k===ui.mes?'on':''}" data-act="sel-mes" data-mes="${p.k}">
+      <td><b>${mesLabel(p.k)}</b></td><td>${mesLabel(p.m.mesNomina)}</td><td class="n">${money(p.t.consig)}</td>
+      <td>${p.recibido ? `<span class="tag g">Recibido ${fechaCorta(p.cobro.fecha)}</span>` : '<span class="tag w">Pendiente</span>'}</td>
+      <td class="n">${money(p.nomTotal)}</td><td>${p.nCond ? `<span class="tag ${p.nPag===p.nCond?'g':p.nPag?'w':'b'}">${p.nPag}/${p.nCond}</span>` : '—'}</td>
+      <td>${p.eg.length ? `<span class="tag ${p.egPend.length?'w':'g'}">${p.eg.length - p.egPend.length}/${p.eg.length}</span>` : '—'}</td>
+      <td>${malo ? `<span class="tag w">${malo} pendientes</span>` : '<span class="tag g">✔ Cerrado</span>'}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="small muted">Toque un mes para registrar sus pagos.</p></div>`;
+  if (db.meses[ui.mes]) h += pagosDetalle(periodoInfo(ui.mes));
+  return h + cajaCard() + conductorHistCard() + medioList();
+}
+function pagosDetalle(p){
+  const k = p.k, c = p.cobro, dif = c.estado === 'recibido' && c.valor ? c.valor - p.t.consig : 0;
+  return `<div class="card" style="border:2px solid var(--ink)">
+  <div class="row between" style="margin-bottom:6px"><h3 style="margin:0">Cuenta de ${mesLabel(k)}</h3><div class="row">${docBtn('periodo')}<button class="btn sm" data-act="tab" data-tab="mes">Ver cuenta</button></div></div>
+  <h3 style="margin-top:12px"><span class="paso">1</span>Cobro al cliente · servicio de ${mesLabel(k)}</h3>
+  <div class="fgrid">
+    <label class="f"><span>Debe consignar</span><input class="i num" disabled value="${num(p.t.consig)}"></label>
+    <label class="f"><span>Estado</span><select class="i" data-k="cbe" data-act="cobro-field" data-field="estado"><option value="pendiente" ${c.estado!=='recibido'?'selected':''}>Pendiente</option><option value="recibido" ${c.estado==='recibido'?'selected':''}>Recibido</option></select></label>
+    <label class="f"><span>Fecha en que llegó</span><input type="date" class="i" data-k="cbf" value="${esc(c.fecha)}" data-act="cobro-field" data-field="fecha"></label>
+    <label class="f"><span>Valor recibido</span>${inp('cbv', c.valor?num(c.valor):'', `num placeholder="${num(p.t.consig)}" data-act="cobro-field" data-field="valor"`)}</label>
+    <label class="f"><span>Banco / referencia</span>${inp('cbr', c.ref||'', 'data-act="cobro-field" data-field="ref"')}</label></div>
+  ${dif && Math.abs(dif) > 1 ? `<div class="small" style="color:var(--warn)">Diferencia contra lo esperado: <b>${money(dif)}</b>.</div>` : ''}
+  <h3 style="margin-top:16px"><span class="paso">2</span>Sueldos · laborado ${mesLabel(p.m.mesNomina || k)}</h3>
+  ${p.nCond ? `<div class="tw"><table><thead><tr><th>Buseta</th><th>Conductor</th><th class="n">Sueldo</th><th class="n">Alimentación</th><th class="n">A pagar</th><th>Estado</th><th>Fecha de pago</th><th></th></tr></thead><tbody>
+    ${p.nom.map(x => `<tr><td><span class="placa">${esc(x.b.placa)}</span>${x.n>1?` <span class="small muted">${x.i+1}/${x.n}</span>`:''}</td><td>${esc(x.cd.nombre||'(sin nombre)')}</td><td class="n">${money(x.k.dev)}</td><td class="n">${money(x.k.alim)}</td><td class="n"><b>${money(x.aPagar)}</b></td>
+      <td>${x.desact ? '<span class="tag b">No coincide</span>' : x.pagado ? '<span class="tag g">Pagado</span>' : x.d ? '<span class="tag w">Por pagar</span>' : '<span class="tag b">Sin desprendible</span>'}</td>
+      <td class="nowrap">${x.pagado ? fechaCorta(x.d.fecha) + (x.d.medio?` <span class="small muted">${esc(x.d.medio)}</span>`:'') : ''}</td>
+      <td class="nowrap">${!x.d ? `<button class="chip solid" data-act="desp-gen" data-mes="${k}" data-bus="${x.b.id}" data-id="${x.cd.id}">Generar</button>` : `${!x.pagado ? `<button class="chip solid" data-act="desp-pagar" data-id="${x.d.id}">Marcar pagado hoy</button> ` : ''}<button class="chip" data-act="desp-open" data-id="${x.d.id}">Abrir</button>`}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4">Total sueldos</td><td class="n">${money(p.nomTotal)}</td><td colspan="3">Pagado ${money(p.nomPag)} · Pendiente ${money(p.nomPend)}</td></tr></tfoot></table></div>` : '<p class="small muted">Esta cuenta no tiene conductores.</p>'}
+  <h3 style="margin-top:16px"><span class="paso">3</span>José Buitrago</h3>
+  ${p.J.items.length ? `<div class="small">Liquidación del mes: <b>${money(p.J.total)}</b> (va a su cuenta corriente). Pagos registrados a este mes: ${p.josePagos.length ? p.josePagos.map(mv => `${money(mv.valor)} el ${fechaCorta(mv.fecha)}`).join(', ') : 'ninguno'}. <button class="chip" data-act="tab" data-tab="jose">Ir a Cuenta José</button></div>` : '<p class="small muted">Sin liquidación para José.</p>'}
+  <h3 style="margin-top:16px"><span class="paso">4</span>Otros pagos del mes</h3>
+  ${p.eg.length ? `<div class="tw"><table class="ed"><thead><tr><th>Concepto</th><th>A quién</th><th class="n" style="width:130px">Valor</th><th style="width:120px">Estado</th><th style="width:150px">Fecha</th><th style="width:150px">Medio</th><th style="width:30px"></th></tr></thead><tbody>
+    ${p.eg.map(e => `<tr><td>${inp(e.id+'c', e.concepto, `data-act="eg-field" data-id="${e.id}" data-field="concepto"`)}</td><td>${inp(e.id+'b', e.beneficiario||'', `data-act="eg-field" data-id="${e.id}" data-field="beneficiario"`)}</td>
+      <td>${inp(e.id+'v', num(e.valor), `num data-act="eg-field" data-id="${e.id}" data-field="valor"`)}</td>
+      <td><select class="i" data-k="${e.id}s" data-act="eg-field" data-id="${e.id}" data-field="estado"><option value="pendiente" ${e.estado!=='pagado'?'selected':''}>Pendiente</option><option value="pagado" ${e.estado==='pagado'?'selected':''}>Pagado</option></select></td>
+      <td><input type="date" class="i" data-k="${e.id}f" value="${esc(e.fecha||'')}" data-act="eg-field" data-id="${e.id}" data-field="fecha"></td>
+      <td><input class="i" list="dl-medio" data-k="${e.id}m" value="${esc(e.medio||'')}" data-act="eg-field" data-id="${e.id}" data-field="medio"></td><td><button class="x" data-act="eg-del" data-id="${e.id}">×</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+  <div class="row" style="gap:6px;margin-top:8px"><button class="chip solid" data-act="eg-traer">⤓ Traer de la cuenta (seguridad, restaurante, combustible, administración)</button>${EG_CHIPS.map(x => `<button class="chip" data-act="eg-add" data-c="${x}">＋ ${x}</button>`).join('')}</div>
+  </div>`;
+}
+function cajaCard(){
+  const ev = libroCaja();
+  return `<div class="card"><h3>Libro de caja (por fecha real)</h3>
+  ${ev.length ? `<div class="tw" style="max-height:460px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Corresponde a</th><th class="n">Entra</th><th class="n">Sale</th><th class="n">Saldo</th></tr></thead><tbody>
+  ${ev.slice().reverse().map(e => `<tr><td class="nowrap">${e.fecha?fechaCorta(e.fecha):'<span class="tag b">sin fecha</span>'}</td><td>${esc(e.desc)}${e.ref?`<div class="small muted">${esc(e.ref)}</div>`:''}</td><td>${e.per?`<span class="tag ${e.tipo==='in'?'g':'bl'}">${e.perTxt} ${mesShort(e.per)}</span>`:''}</td>
+    <td class="n">${e.tipo==='in'?money(e.valor):''}</td><td class="n">${e.tipo==='out'?money(e.valor):''}</td><td class="n"><b>${money(e.saldo)}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Todavía no hay cobros ni pagos con fecha.</p>'}</div>`;
+}
+function nombresConductores(){ const s = new Map(); db.config.conductores.forEach(c => c.nombre && s.set(norm(c.nombre), c.nombre)); db.desprendibles.forEach(d => d.conductor && !s.has(norm(d.conductor)) && s.set(norm(d.conductor), d.conductor)); return [...s.values()]; }
+const pagosConductor = n => db.desprendibles.filter(d => norm(d.conductor) === norm(n)).sort((a,b) => b.mes.localeCompare(a.mes)).map(d => ({d, t:despTot(d)}));
+function conductorHistCard(){
+  const ns = nombresConductores(); if (!ui.trazCond || !ns.includes(ui.trazCond)) ui.trazCond = ns[0] || '';
+  const rows = pagosConductor(ui.trazCond);
+  return `<div class="card"><div class="row between"><h3 style="margin:0">Pagos por conductor</h3><div class="row"><select class="i" style="width:auto" data-k="tzc" data-act="traz-cond">${ns.map(n => `<option ${n===ui.trazCond?'selected':''}>${esc(n)}</option>`).join('')}</select>${rows.length?docBtn('conductor'):''}</div></div>
+  ${rows.length ? `<div class="tw" style="margin-top:8px"><table><thead><tr><th>Mes laborado</th><th>Buseta</th><th class="n">Devengado</th><th class="n">Deducciones</th><th class="n">Neto</th><th>Estado</th><th>Fecha de pago</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="li" data-act="desp-open" data-id="${r.d.id}"><td><b>${mesLabel(r.d.mes)}</b></td><td>${esc(r.d.placa||'')}</td><td class="n">${money(r.t.dev)}</td><td class="n">${money(r.t.ded)}</td><td class="n"><b>${money(r.t.neto)}</b></td><td>${r.d.estado==='cancelado'?'<span class="tag g">Pagado</span>':'<span class="tag w">Por pagar</span>'}</td><td>${fechaCorta(r.d.fecha)} <span class="small muted">${esc(r.d.medio||'')}</span></td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="4">Total pagado</td><td class="n">${money(sum(rows.filter(r => r.d.estado==='cancelado'), r => r.t.neto))}</td><td colspan="2">Por pagar ${money(sum(rows.filter(r => r.d.estado!=='cancelado'), r => r.t.neto))}</td></tr></tfoot></table></div>` : '<p class="small muted">Sin desprendibles para este conductor.</p>'}</div>`;
+}
+
+/* ---------- Cuenta José ---------- */
+function viewJose(){
+  const J = db.config.joseNombre, m = db.meses[ui.mes], jl = joseLedger();
+  let h = `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Cuenta con ${esc(J)}</h2>${docBtn('jose')}</div>
+  <div class="kpis"><div class="kpi ${jl.saldo>=0?'':'bad'}"><div class="l">Saldo de la cuenta corriente</div><div class="v" style="font-size:18px">${saldoTxt(jl.saldo)}</div></div>
+    ${m ? `<div class="kpi"><div class="l">Liquidación ${mesLabel(ui.mes)}</div><div class="v">${money(calcJose(m).total)}</div></div>` : ''}</div>`;
+  if (m){ const r = calcJose(m);
+    h += `<div class="split"><div class="card"><h3>Liquidación de ${mesLabel(ui.mes)}</h3>
+      ${r.items.length ? `<table><tbody>${r.items.map(i => `<tr><td>${esc(i.label)}<div class="small muted">${i.det}</div></td><td class="n"><b style="color:${i.valor<0?'var(--bad)':'inherit'}">${money(i.valor)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total a favor de José este mes</td><td class="n">${money(r.total)}</td></tr></tfoot></table>
+      <p class="small muted">Un valor negativo significa que la buseta en sociedad dio pérdida y a José le toca asumir su parte.</p>` : `<p class="muted small">Ninguna buseta de este mes está a nombre de ${esc(J)}.</p>`}</div>
+      <div class="card"><h3>Registrar movimiento</h3>
+      <div class="fgrid">
+        <label class="f"><span>Tipo</span><select class="i" id="mv-tipo">${Object.entries(MOV_TIPOS).map(([k,v]) => `<option value="${k}">${v.t}</option>`).join('')}</select></label>
+        <label class="f"><span>Fecha</span><input type="date" class="i" id="mv-fecha" value="${todayStr()}"></label>
+        <label class="f"><span>Valor</span><input class="i num" id="mv-valor" inputmode="decimal" value="${jl.saldo>0?num(jl.saldo):''}"></label>
+        <label class="f"><span>Corresponde a la cuenta de</span><input type="month" class="i" id="mv-mes" value="${ui.mes}"></label>
+        <label class="f"><span>Medio</span><input class="i" list="dl-medio" id="mv-medio"></label>
+        <label class="f"><span>Nota</span><input class="i" id="mv-nota"></label></div>
+      <button class="btn pri" data-act="mv-add">Registrar</button>
+      <p class="small muted" style="margin-top:8px">Los pagos y préstamos a José salen en el libro de caja. La liquidación de cada mes entra sola a la cuenta.</p></div></div>`; }
+  h += `<div class="card"><h3>Cuenta corriente (todos los movimientos)</h3>
+    <div class="tw"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Detalle</th><th class="n">A favor de José</th><th class="n">En contra de José</th><th class="n">Saldo</th><th></th></tr></thead><tbody>
+    ${jl.ev.slice().reverse().map(e => `<tr><td class="nowrap">${fechaCorta(e.fecha)}</td><td><b>${esc(e.desc)}</b>${e.mes?` <span class="tag">${mesShort(e.mes)}</span>`:''}</td><td class="small">${esc(e.nota||'')}${e.medio?` · ${esc(e.medio)}`:''}</td>
+      <td class="n">${e.valor>0?money(e.valor):''}</td><td class="n">${e.valor<0?money(-e.valor):''}</td><td class="n"><b style="color:${e.saldo<0?'var(--bad)':'inherit'}">${money(e.saldo)}</b></td>
+      <td>${e.id?`<button class="x" data-act="mv-del" data-id="${e.id}">×</button>`:e.tipo==='inicial'?'<button class="chip" data-act="jose-inicial">Editar</button>':''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="small muted">Saldo positivo = Jeison le debe a José. Saldo negativo = José le debe a Jeison.</p></div>`;
+  return h + medioList();
+}
+
+/* ---------- Claudia ---------- */
+function viewClaudia(){
+  const d = db.claudia, s = resumenClaudia(), pct = s.total ? Math.min(100, s.pagado / s.total * 100) : 0;
+  return `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">👩 Cuentas de ${esc(d.nombre||'Claudia')}</h2>${docBtn('claudia')}</div>
+  <div class="kpis">
+    <div class="kpi good"><div class="l">Saldo pendiente</div><div class="v">${money(s.saldo)}</div></div>
+    <div class="kpi"><div class="l">Cuotas pagadas</div><div class="v">${s.pagadas} / ${d.plan.n}</div></div>
+    <div class="kpi ${s.vencidas?'bad':''}"><div class="l">Cuotas vencidas</div><div class="v">${s.vencidas}${s.vencidas?` · ${money(s.vencidoValor)}`:''}</div></div>
+    <div class="kpi"><div class="l">Próxima cuota</div><div class="v" style="font-size:17px">${s.proxima ? `#${s.proxima.n} · ${fechaCorta(s.proxima.fecha)}` : 'Terminado'}</div></div>
+  </div>
+  <div class="card"><div style="height:10px;background:var(--soft);border-radius:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--accent)"></div></div>
+    <div class="small muted" style="margin-top:4px">${pctFmt(pct)}% pagado · ${money(s.pagado)} de ${money(s.total)}</div>
+    <div class="fgrid" style="margin-top:12px">
+      <label class="f"><span>Nombre</span>${inp('cln', d.nombre||'', 'data-act="cl-field" data-field="nombre"')}</label>
+      <label class="f"><span>N.º cuotas</span>${inp('clnn', d.plan.n, 'num data-act="cl-field" data-field="plan.n"')}</label>
+      <label class="f"><span>Valor cuota</span>${inp('clv', num(d.plan.valor), 'num data-act="cl-field" data-field="plan.valor"')}</label>
+      <label class="f"><span>Primera cuota</span><input type="date" class="i" data-k="cli" value="${d.plan.inicio}" data-act="cl-field" data-field="plan.inicio"></label></div>
+    <h3>Registrar pago</h3><div class="row">
+      <label class="f" style="width:160px"><span>Fecha</span><input type="date" class="i" id="cp-fecha" value="${todayStr()}"></label>
+      <label class="f" style="width:150px"><span>Valor</span><input class="i num" id="cp-valor" inputmode="decimal" value="${num(d.plan.valor)}"></label>
+      <label class="f" style="width:100px"><span>Cuota #</span><input class="i num" id="cp-cuota" inputmode="numeric" value="${s.proxima?s.proxima.n:''}"></label>
+      <label class="f" style="flex:1;min-width:150px"><span>Nota</span><input class="i" id="cp-nota"></label>
+      <button class="btn pri" data-act="cp-add" style="align-self:flex-end">Registrar</button></div></div>
+  <div class="card"><h3>Plan de cuotas</h3><div class="tw" style="max-height:520px;overflow:auto"><table><thead><tr><th>#</th><th>Vence</th><th class="n">Cuota</th><th class="n">Pagado</th><th>Estado</th><th>Detalle</th></tr></thead><tbody>
+    ${s.cuotas.map(c => `<tr><td>${c.n}</td><td class="nowrap">${fechaCorta(c.fecha)}</td><td class="n">${money(c.valor)}</td><td class="n">${c.pagado?money(c.pagado):''}</td>
+      <td>${{pagada:'<span class="tag g">Cancelada</span>',parcial:'<span class="tag w">Parcial</span>',vencida:'<span class="tag b">Vencida</span>',pendiente:'<span class="tag">Pendiente</span>'}[c.estado]}</td>
+      <td class="small muted">${c.pagos.map(p => `${fechaCorta(p.fecha)}${p.nota?' · '+esc(p.nota):''} <button class="x" style="font-size:14px" data-act="cp-del" data-id="${p.id}" title="Borrar pago">×</button>`).join('<br>')}${c.estado!=='pagada'?` <button class="chip" data-act="cp-rapido" data-n="${c.n}">Marcar pagada</button>`:''}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+
+/* ---------- Créditos ---------- */
+function calcCreditos(){
+  const cs = (db.creditos||[]).map(c => ({c, i: credInfo(c)}));
+  const bus = cs.filter(x => x.c.pagador === 'busetas'), nov = cs.filter(x => x.c.pagador !== 'busetas');
+  const rows = filasStats().filter(r => r.mes <= mesActual()).slice(0, 12);
+  const prom = rows.length ? sum(rows, r => r.gan) / rows.length : 0;
+  const cuotaBus = sum(bus.filter(x => x.i.restantes), x => x.c.aPagar), cuotaNov = sum(nov.filter(x => x.i.restantes), x => x.c.aPagar);
+  return {cs, bus, nov, rows, prom, cuotaBus, cuotaNov, saldoBus: sum(bus, x => x.i.saldo), saldoNov: sum(nov, x => x.i.saldo)};
+}
+function credCard(c, i){
+  return `<div class="card bus ${c.pagador==='busetas'?'':'tercero'}">
+    <div class="row between" style="margin-bottom:8px"><div><b style="font-size:16px">BBVA · ${esc(c.linea)} …${esc(c.contrato.slice(-4))}</b> <span class="tag ${c.pagador==='busetas'?'g':'bl'}">${c.pagador==='busetas'?'Lo pagan las busetas':'A cargo de Novexa'}</span> ${i.vencida?'<span class="tag b">Cuota vencida</span>':''}</div>
+      <select class="i" style="width:auto" data-k="${c.id}pg" data-act="cred-field" data-id="${c.id}" data-field="pagador"><option value="busetas" ${c.pagador==='busetas'?'selected':''}>Lo pagan las busetas</option><option value="novexa" ${c.pagador!=='busetas'?'selected':''}>A cargo de Novexa</option></select></div>
+    <div class="tot" style="margin-top:0">
+      <div><span>Saldo ${c.pagos.length?'estimado':'a la fecha de corte'}</span><b>${money(i.saldo)}</b></div>
+      <div class="hl"><span>Cuota mensual</span><b>${money(c.aPagar)}</b></div>
+      <div><span>Próxima cuota</span><b>${i.restantes ? `#${i.proxN} · ${fechaCorta(i.proxFecha)}` : 'Pagado'}</b></div>
+      <div><span>Faltan</span><b>${i.restantes} cuotas · termina ${mesLabel(i.finFecha.slice(0,7)).toLowerCase()}</b></div></div>
+    <div style="height:8px;background:var(--soft);border-radius:8px;margin:12px 0 4px;overflow:hidden"><div style="height:100%;width:${i.avance}%;background:var(--accent)"></div></div>
+    <div class="small muted">Cuota ${i.proxN - 1} de ${c.plazo} pagada · monto inicial ${money(c.monto)} · desembolso ${fechaCorta(c.desembolso)} · tasa ${pctFmt(c.tasa)}% E.A. · contrato ${esc(c.contrato)}</div>
+    <div class="small muted" style="margin-top:4px">Cuota del extracto: capital ${money(c.capital)} + intereses ${money(c.intereses)} + seguros ${money(c.seguros)} = ${money(c.aPagar)}. ${esc(c.nota||'')}</div>
+    ${i.vencida ? `<div class="banner" style="margin:10px 0 0">⚠ La cuota #${i.proxN} tenía fecha límite ${fechaLarga(i.proxFecha)} y no está registrada. Si ya la pagó, regístrela abajo para evitar confusiones con la mora.</div>` : ''}
+    <div class="row" style="margin-top:10px">
+      <label class="f" style="width:150px"><span>Fecha de pago</span><input type="date" class="i" id="cr-f-${c.id}" value="${todayStr()}"></label>
+      <label class="f" style="width:140px"><span>Valor</span><input class="i num" id="cr-v-${c.id}" inputmode="decimal" value="${num(c.aPagar)}"></label>
+      <label class="f" style="flex:1;min-width:140px"><span>Nota</span><input class="i" id="cr-n-${c.id}" placeholder="${c.pagador==='busetas'?'':'Pagado por Novexa'}"></label>
+      <button class="btn pri" style="align-self:flex-end" data-act="cr-pago" data-id="${c.id}">Registrar cuota #${i.proxN}</button></div>
+    ${i.pagos.length ? `<div class="tw" style="margin-top:8px"><table><thead><tr><th>Fecha</th><th>Cuota</th><th class="n">Valor</th><th>Nota</th><th></th></tr></thead><tbody>${i.pagos.slice().reverse().map((p, j) => `<tr><td>${fechaCorta(p.fecha)}</td><td>#${(+c.cuota) + i.pagos.length - 1 - j}</td><td class="n">${money(p.valor)}</td><td class="small">${esc(p.nota||'')}</td><td><button class="x" data-act="cr-del" data-c="${c.id}" data-id="${p.id}">×</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+  </div>`;
+}
+function viewCreditos(){
+  const r = calcCreditos(), ag = db.meses['2026-08'] ? statsMes(db.meses['2026-08']).gan : null;
+  const neto = r.prom - r.cuotaBus, cob = r.cuotaBus ? r.prom / r.cuotaBus * 100 : 0;
+  return `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">🏦 Créditos</h2>${docBtn('creditos')}</div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Deuda a cargo de las busetas</div><div class="v">${money(r.saldoBus)}</div><div class="small muted">${r.bus.length} créditos</div></div>
+    <div class="kpi bad"><div class="l">Cuotas al mes (busetas)</div><div class="v">${money(r.cuotaBus)}</div></div>
+    <div class="kpi"><div class="l">Novexa (aparte)</div><div class="v">${money(r.saldoNov)}</div><div class="small muted">Cuota ${money(r.cuotaNov)}/mes</div></div>
+    <div class="kpi ${neto>=0?'good':'bad'}"><div class="l">Le queda al mes (promedio)</div><div class="v">${money(neto)}</div><div class="small muted">Ganancia promedio − cuotas</div></div>
+  </div>
+  <div class="card"><h3>📊 Cálculo: ganancia de las busetas menos los créditos</h3>
+    <table><tbody>
+      <tr><td>Ganancia promedio de Jeison en las busetas (últimos ${r.rows.length} meses con datos: ${r.rows.length ? `${mesShort(r.rows[r.rows.length-1].mes)} a ${mesShort(r.rows[0].mes)}` : '—'})</td><td class="n"><b>${money(r.prom)}</b></td></tr>
+      ${r.bus.map(x => `<tr><td>− Cuota crédito BBVA …${esc(x.c.contrato.slice(-4))} (${esc(x.c.linea)}, faltan ${x.i.restantes})</td><td class="n">${money(-x.c.aPagar)}</td></tr>`).join('')}
+      <tr><td><b>= Le queda libre cada mes</b></td><td class="n"><b style="color:${neto<0?'var(--bad)':'var(--accent)'}">${money(neto)}</b></td></tr>
+      <tr><td class="muted">Las busetas cubren el ${pctFmt(cob)}% de las cuotas. El crédito de Novexa (${money(r.cuotaNov)}/mes) no se descuenta.</td><td></td></tr>
+      ${ag != null ? `<tr><td>Solo agosto 2026: ganancia ${money(ag)} − cuotas ${money(r.cuotaBus)}</td><td class="n"><b style="color:${ag-r.cuotaBus<0?'var(--bad)':'inherit'}">${money(ag - r.cuotaBus)}</b></td></tr>` : ''}
+    </tbody></table>
+    <h3 style="margin-top:16px">Mes a mes</h3>
+    <div class="tw"><table><thead><tr><th>Mes</th><th class="n">Ganancia busetas</th><th class="n">Cuotas créditos (aprox.)</th><th class="n">Queda</th></tr></thead><tbody>
+      ${r.rows.map(x => { const cc = cuotaCreditosMes(x.mes) || r.cuotaBus; return `<tr><td>${mesLabel(x.mes)}</td><td class="n">${money(x.gan)}</td><td class="n">${money(cc)}</td><td class="n"><b style="color:${x.gan-cc<0?'var(--bad)':'inherit'}">${money(x.gan - cc)}</b></td></tr>`; }).join('')}
+    </tbody><tfoot><tr><td>Meses que no alcanzó</td><td colspan="3" class="n">${r.rows.filter(x => x.gan < (cuotaCreditosMes(x.mes) || r.cuotaBus)).length} de ${r.rows.length}</td></tr></tfoot></table></div>
+    <p class="small muted">Para meses anteriores se usa la cuota actual de cada crédito como referencia. Desde que termine cada crédito, su cuota deja de descontarse.</p></div>
+  <h3>Créditos que pagan las busetas</h3>${r.bus.map(x => credCard(x.c, x.i)).join('')}
+  <h3>Aparte · Novexa</h3>${r.nov.map(x => credCard(x.c, x.i)).join('') || '<p class="small muted">Ninguno.</p>'}`;
+}
+
+/* ---------- Estadísticas e historial ---------- */
+function filasStats(){
+  const rows = {};
+  db.historico.forEach(h => rows[h.mes] = {mes:h.mes, real:false, nota:h.nota, ingresos:h.facturado, gan:h.ganancia, socio:h.socio, egresos:h.facturado - h.ganancia - h.socio, conductores:h.conductores, alim:h.alim,
+    buses:h.buses.map(b => ({placa:b.placa, ingreso:b.pago, gan:b.ganancia, alim:b.alim})), fuente:`Hoja GENERAL, fila ${h.fila}`});
+  Object.keys(db.meses).forEach(k => { const s = statsMes(db.meses[k]);
+    rows[k] = {mes:k, real:true, ingresos:s.ingresos, gan:s.gan, socio:s.socio, egresos:s.egresos, conductores:s.t.cond, alim:s.t.alim, cats:s.cats,
+      buses:s.t.buses.map(({b,c}) => ({placa:b.placa, ingreso:c.ingreso, gan:c.gan, alim:c.alim, dias:b.dias, conductor:c.conds.map(x => x.c.nombre).filter(Boolean).join(', ')})), fuente:'Cuenta detallada'}; });
+  return Object.values(rows).sort((a,b) => b.mes.localeCompare(a.mes));
+}
+function rangoStats(){
+  const f = ui.st, hoy = mesActual(); let desde = f.desde, hasta = f.hasta || hoy;
+  if (f.rapido === '6') desde = shiftMes(hoy, -5); else if (f.rapido === '12') desde = shiftMes(hoy, -11); else if (f.rapido === 'anio') desde = hoy.slice(0,4) + '-01'; else if (f.rapido === 'todo') desde = '';
+  return {desde, hasta};
+}
+function barsSVG(labels, series, fmt){
+  const H = 230, pad = {l:56, r:10, t:10, b:28}, n = labels.length, gw = Math.max(34, series.length * 16 + 12);
+  const W = Math.max(560, pad.l + pad.r + n * gw);
+  const all = series.flatMap(s => s.values), max = Math.max(0, ...all), min = Math.min(0, ...all);
+  const span = (max - min) || 1, y = v => pad.t + (max - v) / span * (H - pad.t - pad.b);
+  const ticks = 4, step = span / ticks;
+  let g = '';
+  for (let i = 0; i <= ticks; i++){ const v = min + step * i, yy = y(v); g += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${yy}" y2="${yy}" stroke="#e1dccf" stroke-width="1"/><text x="${pad.l-6}" y="${yy+4}" text-anchor="end">${mny(v)}</text>`; }
+  g += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="#9a958a" stroke-width="1"/>`;
+  labels.forEach((lab, i) => {
+    const x0 = pad.l + i * gw + 6, bw = Math.min(14, (gw - 12) / series.length - 2);
+    series.forEach((s, j) => { const v = s.values[i], x = x0 + j * (bw + 2), y1 = y(Math.max(0, v)), h = Math.max(1, Math.abs(y(v) - y(0)));
+      const r = Math.min(4, h/2, bw/2), top = v >= 0;
+      const path = top ? `M${x},${y1+h} V${y1+r} Q${x},${y1} ${x+r},${y1} H${x+bw-r} Q${x+bw},${y1} ${x+bw},${y1+r} V${y1+h} Z` : `M${x},${y(0)} V${y(0)+h-r} Q${x},${y(0)+h} ${x+r},${y(0)+h} H${x+bw-r} Q${x+bw},${y(0)+h} ${x+bw},${y(0)+h-r} V${y(0)} Z`;
+      g += `<path d="${path}" fill="${s.color}" data-tip="${esc(mesLabel(lab))}\n${series.map(z => `${z.name}: ${money(z.values[i])}`).join('\n')}"/>`; });
+    g += `<rect x="${pad.l + i*gw}" y="${pad.t}" width="${gw}" height="${H-pad.t-pad.b}" fill="transparent" data-tip="${esc(mesLabel(lab))}\n${series.map(z => `${z.name}: ${money(z.values[i])}`).join('\n')}"/>`;
+    if (n <= 18 || i % 2 === 0) g += `<text x="${pad.l + i*gw + gw/2}" y="${H-10}" text-anchor="middle">${mesShort(lab)}</text>`;
+  });
+  return `<svg width="${W}" height="${H}" role="img">${g}</svg>`;
+}
+function hbars(items, color){
+  const max = Math.max(1, ...items.map(i => Math.abs(i.v)));
+  return `<div class="hb">${items.map(i => `<div>${i.label}</div><div class="track"><div class="bar" style="width:${Math.abs(i.v)/max*100}%;background:${i.v<0?'#b42318':color}" data-tip="${esc(i.tip||i.label)}: ${money(i.v)}"></div></div><div class="n small" style="text-align:right;font-variant-numeric:tabular-nums">${money(i.v)}${i.p!=null?` <span class="muted">${pctFmt(i.p)}%</span>`:''}</div>`).join('')}</div>`;
+}
+function viewStats(){
+  const f = ui.st, {desde, hasta} = rangoStats(), q = norm(f.q);
+  const rows = filasStats().filter(r => (!desde || r.mes >= desde) && (!hasta || r.mes <= hasta) && (!q || norm(mesLabel(r.mes) + ' ' + r.buses.map(b => b.placa + ' ' + (b.conductor||'')).join(' ')).includes(q)));
+  const asc = rows.slice().reverse();
+  const ing = sum(rows, r => r.ingresos), egr = sum(rows, r => r.egresos), gan = sum(rows, r => r.gan), soc = sum(rows, r => r.socio);
+  const det = rows.filter(r => r.real), cats = Object.fromEntries(CATS.map(c => [c, sum(det, r => r.cats[c])]));
+  const catTot = sum(Object.values(cats));
+  const porBus = {}; rows.forEach(r => r.buses.forEach(b => { porBus[b.placa] ||= {g:0, i:0, n:0}; porBus[b.placa].g += b.gan; porBus[b.placa].i += b.ingreso; if (b.ingreso) porBus[b.placa].n++; }));
+  const faltan = []; if (rows.length){ for (let k = asc[0].mes; k <= asc[asc.length-1].mes; k = shiftMes(k, 1)) if (!rows.some(r => r.mes === k) && !q) faltan.push(k); }
+  return `<h2>Estadísticas e historial</h2>
+  <div class="card"><div class="row">
+    ${[['6','Últimos 6 meses'],['12','Últimos 12 meses'],['anio','Este año'],['todo','Todo']].map(([k,t]) => `<button class="chip ${f.rapido===k?'on':''}" data-act="st-rapido" data-v="${k}">${t}</button>`).join('')}
+    <label class="f" style="width:150px"><span>Desde</span><input type="month" class="i" data-k="sd" value="${desde}" data-act="st-field" data-field="desde"></label>
+    <label class="f" style="width:150px"><span>Hasta</span><input type="month" class="i" data-k="sh" value="${hasta}" data-act="st-field" data-field="hasta"></label>
+    <label class="f" style="flex:1;min-width:180px"><span>Buscar placa / conductor / mes</span><input class="i" data-k="sq" value="${esc(f.q)}" data-act="st-field" data-field="q" placeholder="ej. SMA172, marzo 2025"></label>
+    <button class="btn sm" data-act="st-csv" style="align-self:flex-end">⤓ CSV / Excel</button></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Ingresos (${rows.length} meses)</div><div class="v">${money(ing)}</div></div>
+    <div class="kpi"><div class="l">Egresos</div><div class="v">${money(egr)}</div></div>
+    <div class="kpi"><div class="l">Parte de José</div><div class="v">${money(soc)}</div></div>
+    <div class="kpi good"><div class="l">Ganancia Jeison</div><div class="v">${money(gan)}</div><div class="small muted">Promedio ${money(rows.length?gan/rows.length:0)}/mes · margen ${pctFmt(ing?gan/ing*100:0)}%</div></div>
+    ${(() => { const cc = sum(rows, r => cuotaCreditosMes(r.mes)); return cc ? `<div class="kpi ${gan-cc>=0?'good':'bad'}"><div class="l">Después de créditos (aprox.)</div><div class="v">${money(gan - cc)}</div><div class="small muted">− cuotas ${money(cc)} en el rango</div></div>` : ''; })()}
+  </div>
+  ${rows.length ? `<div class="card"><h3>Ingresos vs egresos por mes</h3><div class="legend"><span><i style="background:var(--s1)"></i>Ingresos</span><span><i style="background:var(--s2)"></i>Egresos (sin la parte de José)</span></div>
+    <div class="chart">${barsSVG(asc.map(r => r.mes), [{name:'Ingresos', color:'#2a78d6', values:asc.map(r => r.ingresos)}, {name:'Egresos', color:'#eb6834', values:asc.map(r => r.egresos)}])}</div></div>
+  <div class="card"><h3>Ganancia de Jeison por mes</h3><div class="chart">${barsSVG(asc.map(r => r.mes), [{name:'Ganancia', color:'#1f6b47', values:asc.map(r => r.gan)}])}</div></div>
+  <div class="split">
+    <div class="card"><h3>¿En qué se va la plata?</h3>${det.length ? hbars(CATS.filter(c => cats[c]).sort((a,b) => cats[b]-cats[a]).map(c => ({label:c, v:cats[c], p:catTot?cats[c]/catTot*100:0})), '#2a78d6') + `<p class="small muted">Solo meses con cuenta detallada (${det.map(r => mesShort(r.mes)).join(', ')}). Los meses de la hoja GENERAL no traen el detalle por concepto.</p>` : '<p class="small muted">No hay meses con cuenta detallada en este rango. Los resúmenes de la hoja GENERAL no traen el detalle por concepto.</p>'}</div>
+    <div class="card"><h3>Ganancia por buseta</h3>${hbars(Object.entries(porBus).sort((a,b) => b[1].g - a[1].g).map(([p, v]) => ({label:`<span class="placa" style="font-size:11px">${esc(p)}</span> <span class="small muted">${v.n} meses</span>`, tip:p, v:v.g})), '#1f6b47')}<p class="small muted">Para SYS969 es la mitad de Jeison.</p></div>
+  </div>` : ''}
+  ${faltan.length ? `<div class="banner">⚠ Meses sin registro en este rango: ${faltan.map(mesShort).join(', ')}.</div>` : ''}
+  <div class="card"><h3>Historial mes a mes</h3><div class="tw"><table>
+    <thead><tr><th>Mes</th><th class="n">Ingresos</th><th class="n">Egresos</th><th class="n">Pago conductores</th><th class="n">Parte José</th><th class="n">Ganancia Jeison</th><th>Origen</th></tr></thead>
+    <tbody>${rows.map(r => `<tr class="li" data-act="st-open" data-mes="${r.mes}"><td class="nowrap"><b>${mesLabel(r.mes)}</b>${r.nota?' <span class="tag w">revisar</span>':''}</td><td class="n">${money(r.ingresos)}</td><td class="n">${money(r.egresos)}</td><td class="n">${money(r.conductores)}</td><td class="n">${money(r.socio)}</td><td class="n"><b>${money(r.gan)}</b></td><td>${r.real?'<span class="tag g">Detallada</span>':'<span class="tag">GENERAL</span>'}</td></tr>
+      ${ui.abiertos[r.mes] ? `<tr><td colspan="7" style="background:#faf8f2"><table style="margin:4px 0"><thead><tr><th>Buseta</th>${r.real?'<th class="n">Días</th><th>Conductor(es)</th>':''}<th class="n">Ingreso</th><th class="n">Ganancia</th><th class="n">Alimentación</th></tr></thead><tbody>
+        ${r.buses.map(b => `<tr><td><span class="placa">${esc(b.placa)}</span></td>${r.real?`<td class="n">${b.dias}</td><td>${esc(b.conductor||'')}</td>`:''}<td class="n">${money(b.ingreso)}</td><td class="n">${money(b.gan)}</td><td class="n">${money(b.alim)}</td></tr>`).join('')}</tbody></table>
+        <div class="small muted">${esc(r.fuente)}${r.nota?' · '+esc(r.nota):''}</div>${r.real?`<button class="btn sm pri" style="margin-top:6px" data-act="ir-mes" data-mes="${r.mes}" data-tab="mes">Abrir cuenta</button>`:''}</td></tr>` : ''}`).join('')}</tbody>
+    ${rows.length ? `<tfoot><tr><td>Total</td><td class="n">${money(ing)}</td><td class="n">${money(egr)}</td><td class="n">${money(sum(rows,r=>r.conductores))}</td><td class="n">${money(soc)}</td><td class="n">${money(gan)}</td><td></td></tr></tfoot>` : ''}
+  </table></div><p class="small muted">Toque un mes para ver el detalle por buseta. Egresos = ingresos − parte de José − ganancia de Jeison.</p></div>`;
+}
+
+/* ---------- Ajustes ---------- */
+function viewAjustes(){
+  const c = db.config, last = db.meta.lastBackup ? new Date(db.meta.lastBackup).toLocaleString('es-CO') : 'nunca';
+  return `<h2>Ajustes y respaldo</h2>
+  <div class="split"><div class="card"><h3>☁️ Datos en la nube</h3>
+    <p class="small">Todo se guarda en <b>Firebase</b> y se ve igual en el celular y en el computador. Además, cada día queda una <b>copia de seguridad automática</b> en la nube.</p>
+    <p class="small muted">Última actualización: <b>${db.meta.actualizado ? new Date(db.meta.actualizado).toLocaleString('es-CO') : '—'}</b> · Copia descargada: <b>${last}</b></p>
+    <div class="row"><button class="btn pri" data-act="backup">⤓ Descargar copia (.json)</button>
+      <label class="btn">⤒ Cargar respaldo<input type="file" accept=".json,application/json" hidden data-act="import"></label></div>
+    <p class="small muted" style="margin-top:10px">"Cargar respaldo" reemplaza lo que hay en la nube por el contenido del archivo.</p></div>
+  <div class="card"><h3>Datos generales</h3><div class="fgrid">
+    <label class="f"><span>Empleador</span>${inp('cen', c.empleador.nombre, 'data-act="cfg-field" data-field="empleador.nombre"')}</label>
+    <label class="f"><span>Cédula empleador</span>${inp('cec', c.empleador.cc, 'data-act="cfg-field" data-field="empleador.cc"')}</label>
+    <label class="f"><span>Nombre del socio</span>${inp('cjn', c.joseNombre, 'data-act="cfg-field" data-field="joseNombre"')}</label>
+    <label class="f"><span>Tarifa cliente/día</span>${inp('ctc', num(c.tarifaCliente), 'num data-act="cfg-field" data-field="tarifaCliente"')}</label>
+    <label class="f"><span>% descuento consignación</span>${inp('cpd', pctFmt(c.pctDesc), 'num data-act="cfg-field" data-field="pctDesc"')}</label></div>
+    <p class="small muted">Plantilla para meses nuevos: ${c.plantilla.map(b => `<span class="placa" style="font-size:11px">${esc(b.placa)}</span>`).join(' ')}</p></div></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Conductores</h3><button class="btn sm" data-act="condcfg-add">＋ Agregar</button></div>
+    <p class="small muted">Al escribir el nombre en una buseta, el básico y el bono se llenan solos.</p>
+    <div class="tw"><table class="ed"><thead><tr><th>Nombre</th><th>Cédula</th><th>Cuenta bancaria</th><th>Cargo</th><th>Contrato</th><th class="n">Básico mensual</th><th class="n">Bono alimentación</th><th></th></tr></thead><tbody>
+    ${c.conductores.map(x => `<tr>${['nombre','cc','cuenta','cargo','contrato'].map(f => `<td>${inp(x.id+f, x[f]||'', `data-act="condcfg-field" data-id="${x.id}" data-field="${f}"`)}</td>`).join('')}${['basico','bono'].map(f => `<td>${inp(x.id+f, num(x[f]), `num data-act="condcfg-field" data-id="${x.id}" data-field="${f}"`)}</td>`).join('')}<td><button class="x" data-act="condcfg-del" data-id="${x.id}">×</button></td></tr>`).join('')}
+    </tbody></table></div></div>
+  <div class="card"><h3>Zona de cuidado</h3><p class="small muted">Vuelve a cargar los datos originales del Excel (se pierde lo registrado después; descargue un respaldo antes).</p><button class="btn warn" data-act="reset">Restablecer datos del Excel</button></div>`;
+}
+
+/* ============ Documentos ============ */
+function docHeader(titulo, sub){ return `<div class="dh"><div><h1>${titulo}</h1><div style="font-size:13px;margin-top:3px">${sub}</div></div><div class="who"><div><b>${esc(db.config.empleador.nombre)}</b><br>CC. ${esc(db.config.empleador.cc)}</div>${logoSVG(54)}</div></div>`; }
+const docFoot = () => `<div class="foot"><span>Cuentas Busetas JB</span><span>Generado el ${fechaCorta(todayStr())}</span></div>`;
+function docBus(b, m, k){
+  const c = calcBus(b, m);
+  let h = `<div class="doc">${docHeader(`CUENTA ${esc(b.placa)}`, `Servicio de ${mesLabel(k)} · nómina de ${mesLabel(m.mesNomina||k)}`)}
+  <table><thead><tr><th>Descripción concepto</th><th class="n">Costo día</th><th class="n">Días</th><th class="n">Devengado</th><th class="n">Deducción</th></tr></thead><tbody>
+  <tr><td>Sueldo buseta</td><td class="n">${money(b.valorDia)}</td><td class="n">${b.dias}</td><td class="n">${money(c.dev)}</td><td></td></tr>
+  ${c.lines.map(({l,v}) => `<tr><td>${esc(l.concepto)}${l.modo==='pct'?` (${pctFmt(l.base)}%)`:''}</td><td></td><td class="n">${l.modo==='dias'?(l.dias===''?b.dias:l.dias):''}</td><td></td><td class="n">${money(v)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td>Total</td><td></td><td></td><td class="n">${money(c.dev)}</td><td class="n">${money(c.ded)}</td></tr></tfoot></table>
+  <div class="neto ${c.neto<0?'neg':''}"><div>TOTAL A PAGAR${b.tipo==='tercero'&&b.propietario?' A '+esc(b.propietario.toUpperCase()):''}: ${money(c.neto)}</div></div>`;
+  if (c.conds.length) h += `<div class="sec">Conductores (laborado ${mesLabel(m.mesNomina||k).toLowerCase()})</div><table><thead><tr><th>Conductor</th><th class="n">Días</th><th class="n">Básico</th><th class="n">Bono</th><th class="n">Sueldo</th><th class="n">Alimentación</th><th class="n">Efectivo</th></tr></thead><tbody>
+    ${c.conds.map(({c: cd, k: kk}) => `<tr><td>${esc(cd.nombre||'—')}</td><td class="n">${kk.dias}</td><td class="n">${money(kk.basico)}</td><td class="n">${money(kk.bono)}</td><td class="n">${money(kk.dev)}</td><td class="n">${money(kk.alim)}</td><td class="n">${money(kk.neto)}</td></tr>`).join('')}</tbody></table>`;
+  if (b.tipo === 'sociedad') h += `<div class="sec">Liquidación sociedad</div><table><tbody>
+      <tr><td>Total a pagar ${esc(b.placa)}</td><td class="n">${money(c.neto)}</td></tr>
+      ${(m.repuestos||[]).filter(r => norm(r.placa)===norm(b.placa)).map(r => `<tr><td>− ${esc(r.desc)} ${r.fecha?'('+fechaCorta(r.fecha)+')':''}</td><td class="n">${money(-r.valor)}</td></tr>`).join('')}
+      <tr><td><b>Total a repartir</b></td><td class="n"><b>${money(c.base)}</b></td></tr>
+      <tr><td>${esc(b.socio||'Socio')} (${pctFmt(b.pctSocio)}%)</td><td class="n"><b>${money(c.socio)}</b></td></tr>
+      <tr><td>${esc(db.config.empleador.nombre)} (${pctFmt(100-b.pctSocio)}%)</td><td class="n"><b>${money(c.gan)}</b></td></tr></tbody></table>`;
+  return h + docFoot() + '</div>';
+}
+function docResumen(m, k){
+  const st = statsMes(m), t = st.t;
+  return `<div class="doc">${docHeader('RESUMEN DE CUENTAS', `Servicio de ${mesLabel(k)} · nómina de ${mesLabel(m.mesNomina||k)}`)}
+  <table><thead><tr><th>Buseta</th><th>Tipo</th><th class="n">Días</th><th class="n">Ingreso</th><th class="n">Total a pagar</th><th class="n">Parte José</th><th class="n">Ganancia</th></tr></thead><tbody>
+  ${t.buses.map(({b,c}) => `<tr><td><b>${esc(b.placa)}</b></td><td>${b.tipo==='sociedad'?'Sociedad':b.tipo==='tercero'?'Tercero':'Propia'}</td><td class="n">${b.dias}</td><td class="n">${money(c.ingreso)}</td><td class="n">${money(c.neto)}</td><td class="n">${c.socio?money(c.socio):''}</td><td class="n">${money(c.gan)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td>Total</td><td></td><td class="n">${t.dias}</td><td class="n">${money(st.ingresos)}</td><td class="n">${money(sum(t.buses,x=>x.c.neto))}</td><td class="n">${money(st.socio)}</td><td class="n">${money(st.gan)}</td></tr></tfoot></table>
+  <div class="sec">Egresos por concepto</div><table><tbody>${CATS.filter(c => st.cats[c]).map(c => `<tr><td>${c}</td><td class="n">${money(st.cats[c])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total egresos</td><td class="n">${money(st.egresos)}</td></tr></tfoot></table>
+  <div class="sec">Cuadre</div><table><tbody><tr><td>Ingresos</td><td class="n">${money(st.ingresos)}</td></tr><tr><td>− Egresos</td><td class="n">${money(-st.egresos)}</td></tr><tr><td>− Parte de José</td><td class="n">${money(-st.socio)}</td></tr><tr><td><b>= Ganancia Jeison</b></td><td class="n"><b>${money(st.gan)}</b></td></tr>
+  <tr><td>Consignación esperada del cliente (${pctFmt(m.pctDesc)}% descuento)</td><td class="n">${money(t.consig)}</td></tr></tbody></table>
+  ${m.notas?`<div class="obs">${esc(m.notas)}</div>`:''}${docFoot()}</div>`;
+}
+function docJose(){
+  const J = db.config.joseNombre, m = db.meses[ui.mes], r = m ? calcJose(m) : {items:[], total:0}, jl = joseLedger();
+  return `<div class="doc">${docHeader(`CUENTA ${esc(J.toUpperCase())}`, `Corte ${fechaLarga(todayStr())}`)}
+  ${r.items.length ? `<div class="sec">Liquidación de ${mesLabel(ui.mes)}</div><table><tbody>${r.items.map(i => `<tr><td>${esc(i.label)}<div style="font-size:11px;color:#666">${i.det}</div></td><td class="n">${money(i.valor)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total del mes</td><td class="n">${money(r.total)}</td></tr></tfoot></table>` : ''}
+  <div class="sec">Cuenta corriente</div><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class="n">A favor</th><th class="n">En contra</th><th class="n">Saldo</th></tr></thead><tbody>
+  ${jl.ev.map(e => `<tr><td>${fechaCorta(e.fecha)}</td><td>${esc(e.desc)}${e.nota?`<div style="font-size:11px;color:#666">${esc(e.nota)}</div>`:''}</td><td class="n">${e.valor>0?money(e.valor):''}</td><td class="n">${e.valor<0?money(-e.valor):''}</td><td class="n">${money(e.saldo)}</td></tr>`).join('')}</tbody></table>
+  <div class="neto"><div>${saldoTxt(jl.saldo).toUpperCase()}</div></div>
+  <div class="firmas"><div>${esc(db.config.empleador.nombre)}</div><div>${esc(J)}</div></div>${docFoot()}</div>`;
+}
+function docDesp(d){
+  const t = despTot(d);
+  return `<div class="doc">${docHeader('COMPROBANTE DE PAGO', 'Desprendible de nómina')}
+  <div class="meta"><div><b>Nombre:</b> ${esc(d.conductor)}</div><div><b>Fecha pago:</b> ${d.estado==='cancelado'&&d.fecha?fechaLarga(d.fecha):'Pendiente'}</div>
+    <div><b>Cédula:</b> ${esc(d.cc)}</div><div><b>Laborado:</b> ${esc(d.periodo || mesLabel(d.mes))}</div>
+    <div><b>Cargo:</b> ${esc(d.cargo)}</div><div><b>Contrato:</b> ${esc(d.contrato)}</div>
+    ${d.cuenta?`<div><b>Cuenta:</b> ${esc(d.cuenta)}</div>`:''}${d.placa?`<div><b>Buseta:</b> ${esc(d.placa)}</div>`:''}</div>
+  <table><thead><tr><th>Descripción conceptos</th><th class="n">Días</th><th class="n">Devengado</th><th class="n">Deducción</th></tr></thead><tbody>
+  ${d.conceptos.map(c => `<tr><td>${esc(c.desc)}</td><td class="n">${c.dias||''}</td><td class="n">${c.dev?money(c.dev):''}</td><td class="n">${c.ded?money(c.ded):''}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td>TOTAL</td><td></td><td class="n">${money(t.dev)}</td><td class="n">${money(t.ded)}</td></tr></tfoot></table>
+  <div class="neto"><div>NETO A PAGAR: ${money(t.neto)}</div></div>
+  <div style="margin-top:10px;font-size:12px">Pago del sueldo del mes laborado de <b>${mesLabel(d.mes).toLowerCase()}</b>${d.estado==='cancelado'&&d.fecha?`, cancelado el ${fechaLarga(d.fecha)}${d.medio?' por '+esc(d.medio):''}${d.ref?' (ref. '+esc(d.ref)+')':''}`:''}.</div>
+  <div class="obs"><b>Observaciones:</b> ${esc(d.obs||'')}</div>
+  ${d.estado==='cancelado'?'<div class="sello">CANCELADO</div>':''}
+  <div class="firmas"><div>Firma del trabajador<br>${esc(d.conductor)}</div><div>Firma del empleador<br>${esc(db.config.empleador.nombre)}</div></div>${docFoot()}</div>`;
+}
+function docPeriodo(k){
+  const p = periodoInfo(k);
+  return `<div class="doc">${docHeader('ESTADO DE PAGOS', `Cuenta de ${mesLabel(k)} · nómina ${mesLabel(p.m.mesNomina||k)}`)}
+  <div class="sec">Cobro al cliente</div><table><tbody><tr><td>Debe consignar</td><td class="n">${money(p.t.consig)}</td></tr><tr><td>Recibido ${p.recibido?'el '+fechaLarga(p.cobro.fecha):''}</td><td class="n">${p.recibido?money(p.cobro.valor):'PENDIENTE'}</td></tr></tbody></table>
+  <div class="sec">Sueldos</div><table><thead><tr><th>Buseta</th><th>Conductor</th><th class="n">Neto</th><th>Pagado</th></tr></thead><tbody>
+  ${p.nom.map(x => `<tr><td>${esc(x.b.placa)}</td><td>${esc(x.cd.nombre)}</td><td class="n">${money(x.aPagar)}</td><td>${x.pagado?fechaCorta(x.d.fecha)+(x.d.medio?' · '+esc(x.d.medio):''):'PENDIENTE'}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="n">${money(p.nomTotal)}</td><td>Pend. ${money(p.nomPend)}</td></tr></tfoot></table>
+  ${p.eg.length?`<div class="sec">Otros pagos</div><table><tbody>${p.eg.map(e => `<tr><td>${esc(e.concepto)}${e.beneficiario?' · '+esc(e.beneficiario):''}</td><td class="n">${money(e.valor)}</td><td>${e.estado==='pagado'?fechaCorta(e.fecha):'PENDIENTE'}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="sec">Cuadre</div><table><tbody>${cuadreMes(k).map(c => `<tr><td style="width:24px">${{ok:'✓',w:'!',b:'✕',i:'i'}[c.s]}</td><td>${c.txt}</td></tr>`).join('')}</tbody></table>${docFoot()}</div>`;
+}
+function docConductor(n){
+  const rows = pagosConductor(n), c = db.config.conductores.find(x => norm(x.nombre) === norm(n)) || {};
+  return `<div class="doc">${docHeader('RELACIÓN DE PAGOS', esc(n) + (c.cc?' · CC '+esc(c.cc):''))}
+  <table><thead><tr><th>Mes laborado</th><th>Buseta</th><th class="n">Devengado</th><th class="n">Deducciones</th><th class="n">Neto</th><th>Fecha de pago</th></tr></thead><tbody>
+  ${rows.map(r => `<tr><td>${mesLabel(r.d.mes)}</td><td>${esc(r.d.placa||'')}</td><td class="n">${money(r.t.dev)}</td><td class="n">${money(r.t.ded)}</td><td class="n">${money(r.t.neto)}</td><td>${r.d.estado==='cancelado'?fechaCorta(r.d.fecha):'PENDIENTE'}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="4">Total pagado</td><td class="n">${money(sum(rows.filter(r => r.d.estado==='cancelado'), r => r.t.neto))}</td><td></td></tr></tfoot></table>
+  <div class="firmas"><div>${esc(n)}</div><div>${esc(db.config.empleador.nombre)}</div></div>${docFoot()}</div>`;
+}
+function docCreditos(){
+  const r = calcCreditos(), neto = r.prom - r.cuotaBus;
+  return `<div class="doc">${docHeader('CRÉDITOS Y CAPACIDAD DE PAGO', `Corte ${fechaLarga(todayStr())}`)}
+  <table><thead><tr><th>Crédito</th><th>A cargo de</th><th class="n">Saldo</th><th class="n">Cuota</th><th class="n">Faltan</th><th>Termina</th></tr></thead><tbody>
+  ${r.cs.map(x => `<tr><td>BBVA …${esc(x.c.contrato.slice(-4))} ${esc(x.c.linea)}</td><td>${x.c.pagador==='busetas'?'Busetas':'Novexa'}</td><td class="n">${money(x.i.saldo)}</td><td class="n">${money(x.c.aPagar)}</td><td class="n">${x.i.restantes}</td><td>${mesLabel(x.i.finFecha.slice(0,7))}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="sec">Cálculo</div><table><tbody>
+  <tr><td>Ganancia promedio busetas (${r.rows.length} meses)</td><td class="n">${money(r.prom)}</td></tr>
+  <tr><td>− Cuotas créditos a cargo de las busetas</td><td class="n">${money(-r.cuotaBus)}</td></tr>
+  <tr><td><b>= Queda libre al mes</b></td><td class="n"><b>${money(neto)}</b></td></tr></tbody></table>
+  <div class="neto ${neto<0?'neg':''}"><div>LIBRE AL MES: ${money(neto)}</div></div>${docFoot()}</div>`;
+}
+function docClaudia(){
+  const s = resumenClaudia(), d = db.claudia;
+  return `<div class="doc">${docHeader('ESTADO DE CUENTA', esc(d.nombre||'Claudia'))}
+  <div class="meta"><div><b>Corte:</b> ${fechaLarga(todayStr())}</div><div><b>Cuotas:</b> ${s.pagadas} de ${d.plan.n} pagadas</div><div><b>Total:</b> ${money(s.total)}</div><div><b>Pagado:</b> ${money(s.pagado)}</div></div>
+  <table><thead><tr><th>#</th><th>Vence</th><th class="n">Cuota</th><th class="n">Pagado</th><th>Estado</th></tr></thead><tbody>
+  ${s.cuotas.map(c => `<tr><td>${c.n}</td><td>${fechaCorta(c.fecha)}</td><td class="n">${money(c.valor)}</td><td class="n">${c.pagado?money(c.pagado):''}</td><td>${c.estado==='pagada'?'CANCELADO':c.estado.toUpperCase()}</td></tr>`).join('')}</tbody></table>
+  <div class="neto"><div>SALDO: ${money(s.saldo)}</div></div>${docFoot()}</div>`;
+}
+let currentDoc = null;
+function openDoc(kind, id){
+  const m = db.meses[ui.mes]; let html = '', name = '';
+  if (kind === 'bus'){ const b = m.busetas.find(x => x.id === id); html = docBus(b, m, ui.mes); name = `Cuenta_${b.placa}_${ui.mes}`; }
+  else if (kind === 'resumen'){ html = docResumen(m, ui.mes); name = `Resumen_${ui.mes}`; }
+  else if (kind === 'jose'){ html = docJose(); name = `Cuenta_Jose_${todayStr()}`; }
+  else if (kind === 'desp'){ const d = db.desprendibles.find(x => x.id === id); html = docDesp(d); name = `Desprendible_${(d.conductor||'conductor').replace(/\s+/g,'_')}_${d.mes}`; }
+  else if (kind === 'periodo'){ html = docPeriodo(ui.mes); name = `Estado_pagos_${ui.mes}`; }
+  else if (kind === 'conductor'){ html = docConductor(ui.trazCond); name = `Pagos_${ui.trazCond.replace(/\s+/g,'_')}`; }
+  else if (kind === 'creditos'){ html = docCreditos(); name = `Creditos_${todayStr()}`; }
+  else if (kind === 'claudia'){ html = docClaudia(); name = `Cuenta_Claudia_${todayStr()}`; }
+  currentDoc = {html, name};
+  const canShare = !!(navigator.canShare && window.isSecureContext);
+  document.getElementById('modal').innerHTML = `<div class="modal" data-act="modal-bg"><div class="modal-box">
+    <div class="modal-actions"><b style="margin-right:auto">Vista previa</b><button class="btn pri" data-act="exp" data-fmt="png">📷 Imagen</button><button class="btn pri" data-act="exp" data-fmt="pdf">📄 PDF</button>${canShare?'<button class="btn" data-act="exp" data-fmt="share">↗ Compartir</button>':''}<button class="btn" data-act="print">🖨 Imprimir</button><button class="btn" data-act="modal-close">Cerrar</button></div>
+    <div class="doc-scroll">${html}</div></div></div>`;
+}
+async function exportDoc(fmt){
+  try {
+    if (!window.html2canvas) throw new Error('nolib');
+    const stage = document.getElementById('stage'); stage.innerHTML = currentDoc.html;
+    let canvas; try { canvas = await html2canvas(stage.firstElementChild, {scale:2, backgroundColor:'#ffffff'}); } finally { stage.innerHTML = ''; }
+    if (fmt === 'png' || fmt === 'share'){
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      if (fmt === 'share'){ const file = new File([blob], currentDoc.name + '.png', {type:'image/png'}); if (navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:currentDoc.name}); return; } }
+      downloadBlob(blob, currentDoc.name + '.png'); toast('Imagen descargada');
+    } else {
+      const pdf = new window.jspdf.jsPDF({unit:'mm', format:'a4'}), pw = 190, ph = canvas.height * pw / canvas.width, pageH = 277, img = canvas.toDataURL('image/jpeg', .92);
+      if (ph <= pageH) pdf.addImage(img, 'JPEG', 10, 10, pw, ph); else { let y = 0; while (y < ph){ pdf.addImage(img, 'JPEG', 10, 10 - y, pw, ph); y += pageH; if (y < ph) pdf.addPage(); } }
+      pdf.save(currentDoc.name + '.pdf'); toast('PDF descargado');
+    }
+  } catch(e){
+    if (e.message === 'nolib' || !window.jspdf) alert('Para imagen o PDF se necesita internet la primera vez que abre el archivo. Mientras tanto use "Imprimir" → "Guardar como PDF".');
+    else if (e.name !== 'AbortError') alert('No se pudo exportar: ' + e.message);
+  }
+}
+function printDoc(){ const pa = document.getElementById('printArea'); pa.innerHTML = currentDoc.html; window.print(); setTimeout(() => pa.innerHTML = '', 500); }
+
+/* ============ Eventos ============ */
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2000); }
+const M = () => db.meses[ui.mes];
+const findBus = id => M().busetas.find(b => b.id === id);
+const curDesp = () => db.desprendibles.find(d => d.id === ui.despId);
+function setPath(o, path, v){ const ps = path.split('.'); let t = o; ps.slice(0,-1).forEach(p => t = t[p]); t[ps[ps.length-1]] = v; }
+const MONEY_F = new Set(['tarifaCliente','valorDia','valor','base','dev','ded','basico','bono','alimentacion','plan.valor']);
+const NUM_F = new Set(['pctDesc','pctSocio','dias','plan.n']);
+function parseField(f, v, ctx){
+  if (f === 'base' && ctx && ctx.modo === 'pct') return parseNum(v);
+  if (MONEY_F.has(f)) return parseMoney(v);
+  if (NUM_F.has(f)) return String(v).trim() === '' ? '' : parseNum(v);
+  return v;
+}
+document.addEventListener('change', e => {
+  const el = e.target, a = el.dataset.act; if (!a) return;
+  const f = el.dataset.field, v = el.value;
+  switch (a){
+    case 'mes-field': M()[f] = parseField(f, v); break;
+    case 'bus-field': { const b = findBus(el.dataset.id); b[f] = parseField(f, v); if (f==='tipo' && v==='sociedad' && !b.socio){ b.socio = db.config.joseNombre; b.pctSocio = 50; } break; }
+    case 'ded-field': { const l = findBus(el.dataset.bus).deducciones.find(x => x.id === el.dataset.id); l[f] = parseField(f, v, l); break; }
+    case 'cd-field': { const c = findBus(el.dataset.bus).conductores.find(x => x.id === el.dataset.id); c[f] = parseField(f, v);
+      if (f === 'nombre'){ const conf = db.config.conductores.find(x => norm(x.nombre) === norm(v)); if (conf){ if (+conf.basico) c.basico = +conf.basico; if (+conf.bono) c.bono = +conf.bono; } }
+      break; }
+    case 'rep-field': { const r = M().repuestos.find(x => x.id === el.dataset.id); r[f] = parseField(f, v); break; }
+    case 'desp-field': { const d = curDesp(); d[f] = v; if (f === 'estado' && v === 'cancelado' && !d.fecha) d.fecha = todayStr();
+      if (f === 'conductor'){ const c = db.config.conductores.find(x => norm(x.nombre) === norm(v)); if (c){ d.cc = c.cc; d.cuenta = c.cuenta; d.cargo = c.cargo || d.cargo; } } break; }
+    case 'dc-field': { const c = curDesp().conceptos.find(x => x.id === el.dataset.id); c[f] = parseField(f, v); break; }
+    case 'cobro-field': { const m = M(), c = m.cobro ||= nuevoCobro(); c[f] = f === 'valor' ? parseMoney(v) : v; if (f === 'estado' && v === 'recibido'){ if (!c.fecha) c.fecha = todayStr(); if (!c.valor) c.valor = Math.round(calcMes(m).consig); } break; }
+    case 'eg-field': { const x = M().egresos.find(z => z.id === el.dataset.id); x[f] = parseField(f, v); if (f === 'estado' && v === 'pagado' && !x.fecha) x.fecha = todayStr(); break; }
+    case 'cl-field': setPath(db.claudia, f, parseField(f, v)); break;
+    case 'cred-field': { const c = db.creditos.find(x => x.id === el.dataset.id); c[f] = parseField(f, v); break; }
+    case 'cfg-field': setPath(db.config, f, parseField(f, v)); break;
+    case 'condcfg-field': { const c = db.config.conductores.find(x => x.id === el.dataset.id); c[f] = parseField(f, v); break; }
+    case 'traz-cond': ui.trazCond = v; setTimeout(render, 0); return;
+    case 'st-field': ui.st[f] = v; if (f !== 'q') ui.st.rapido = ''; setTimeout(render, 0); return;
+    case 'import': if (el.files[0]) importJSON(el.files[0]); return;
+    default: return;
+  }
+  save(); setTimeout(render, 0);
+});
+document.addEventListener('input', e => {
+  const a = e.target.dataset.act;
+  if (a === 'desp-q'){ ui.despQ = e.target.value; render(); }
+  if (a === 'st-field' && e.target.dataset.field === 'q'){ ui.st.q = e.target.value; render(); }
+});
+document.getElementById('mesPick').addEventListener('change', e => { if (e.target.value){ ui.mes = e.target.value; render(); } });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act;
+  if (['INPUT','SELECT','TEXTAREA'].includes(el.tagName)) return;
+  if (a === 'modal-bg' && e.target !== el) return;
+  const m = M();
+  switch (a){
+    case 'tab': ui.tab = el.dataset.tab; window.scrollTo(0,0); break;
+    case 'mes-prev': ui.mes = shiftMes(ui.mes, -1); break;
+    case 'mes-next': ui.mes = shiftMes(ui.mes, 1); break;
+    case 'ir-mes': ui.mes = el.dataset.mes; ui.tab = el.dataset.tab || 'mes'; window.scrollTo(0,0); break;
+    case 'sel-mes': ui.mes = el.dataset.mes; break;
+    case 'mes-crear': {
+      const from = el.dataset.from ? db.meses[el.dataset.from] : null;
+      const busetas = clone(from ? from.busetas : db.config.plantilla).map(b => ({...b, id:uid(), conductores:(b.conductores||[]).map(c => ({...c, id:uid()})), deducciones:(b.deducciones||[]).map(l => ({...l, id:uid()}))}));
+      db.meses[ui.mes] = {tarifaCliente: from ? from.tarifaCliente : db.config.tarifaCliente, pctDesc: from ? from.pctDesc : db.config.pctDesc, mesNomina: shiftMes(ui.mes, 1), notas:'', busetas, repuestos:[], cobro:nuevoCobro(), egresos:[]};
+      save(`Cuenta de ${mesLabel(ui.mes)} creada`); break; }
+    case 'mes-borrar': if (!confirm(`¿Borrar la cuenta de ${mesLabel(ui.mes)}? Sus desprendibles quedarán sueltos.`)) return; delete db.meses[ui.mes]; save('Mes borrado'); break;
+    case 'plantilla-guardar': db.config.plantilla = clone(m.busetas); save('Plantilla actualizada'); break;
+    case 'bus-add': m.busetas.push({id:uid(), placa:'NUEVA', tipo:'propia', socio:'', pctSocio:0, propietario:'', dias:0, valorDia:m.tarifaCliente, tarifaCliente:'', conductores:[C('', 1766300, 30, 966300, 0)], deducciones:[L('Retención en la fuente','pct',4.81), L('Seguridad conductor','dias',616000,30)]}); save(); break;
+    case 'bus-del': { const b = findBus(el.dataset.id); if (!confirm(`¿Quitar ${b.placa} de este mes?`)) return; m.busetas = m.busetas.filter(x => x.id !== b.id); save(); break; }
+    case 'bus-up': { const i = m.busetas.findIndex(x => x.id === el.dataset.id); if (i > 0){ [m.busetas[i-1], m.busetas[i]] = [m.busetas[i], m.busetas[i-1]]; save(); } break; }
+    case 'cond-add': { const b = findBus(el.dataset.id), c0 = b.conductores[0]; const c = C('', c0 ? c0.basico : 1766300, 0, c0 ? c0.bono : 966300, 0); b.conductores.push(c); save(); setTimeout(() => document.querySelector(`[data-k="${c.id}n"]`)?.focus(), 30); break; }
+    case 'cond-del': { const b = findBus(el.dataset.bus), d = db.desprendibles.find(x => x.condId === el.dataset.id); if (!confirm(`¿Quitar este conductor de ${b.placa}?${d ? ' Su desprendible quedará suelto.' : ''}`)) return; b.conductores = b.conductores.filter(x => x.id !== el.dataset.id); save(); break; }
+    case 'ded-add': { const b = findBus(el.dataset.bus), c = el.dataset.c; const l = c === 'Retención en la fuente' ? L(c,'pct',8) : c === 'Seguridad conductor' ? L(c,'dias',616000,30) : c === 'Administración' ? L(c,'dias',619617,'') : L(c === 'Otro' ? '' : c,'fijo',0); b.deducciones.push(l); save(); setTimeout(() => document.querySelector(`[data-k="${l.id}${c==='Otro'?'c':'b'}"]`)?.focus(), 30); break; }
+    case 'ded-del': { const b = findBus(el.dataset.bus); b.deducciones = b.deducciones.filter(x => x.id !== el.dataset.id); save(); break; }
+    case 'rep-add': { const soc = m.busetas.find(b => b.tipo === 'sociedad') || m.busetas[0]; m.repuestos.push({id:uid(), fecha:todayStr(), desc:'', valor:0, placa: soc ? soc.placa : ''}); save(); break; }
+    case 'rep-del': m.repuestos = m.repuestos.filter(x => x.id !== el.dataset.id); save(); break;
+    case 'desp-gen': { const k = el.dataset.mes || ui.mes, b = db.meses[k].busetas.find(x => x.id === el.dataset.bus), c = b.conductores.find(x => x.id === el.dataset.id);
+      if (!c.nombre){ alert('Primero escriba el nombre del conductor.'); return; }
+      const d = generarDesp(k, b, c); save(`Desprendible de ${d.conductor} creado`); break; }
+    case 'desp-gen-bus': { const b = findBus(el.dataset.id); const sin = b.conductores.filter(c => !despDe(ui.mes, b, c)); if (sin.some(c => !c.nombre)){ alert('Hay conductores sin nombre. Escriba los nombres primero.'); return; } sin.forEach(c => generarDesp(ui.mes, b, c)); save(`${sin.length} desprendibles creados para ${b.placa}`); break; }
+    case 'desp-open': { const d = db.desprendibles.find(x => x.id === el.dataset.id); if (!d) return; ui.despId = d.id; ui.tab = 'desp'; window.scrollTo(0,0); break; }
+    case 'desp-upd': actualizarDesp(curDesp()); save('Desprendible actualizado'); break;
+    case 'desp-pagar': { const d = db.desprendibles.find(x => x.id === el.dataset.id); d.estado = 'cancelado'; if (!d.fecha) d.fecha = todayStr(); save(`Sueldo de ${d.conductor} marcado como pagado`); break; }
+    case 'desp-new': { const d = {id:uid(), cuentaMes:'', busId:'', condId:'', mes:(m && m.mesNomina) || ui.mes, fecha:'', medio:'', ref:'', conductor:'', cc:'', cargo:'CONDUCTOR', contrato:'OBRA LABOR', cuenta:'', placa:'', periodo:periodoTxt((m && m.mesNomina) || ui.mes), conceptos:[{id:uid(), desc:'Sueldo básico', dias:30, dev:0, ded:0}], obs:'', estado:'pendiente'}; db.desprendibles.push(d); ui.despId = d.id; save(); break; }
+    case 'desp-sel': ui.despId = el.dataset.id; break;
+    case 'desp-del': if (!confirm('¿Borrar este desprendible?')) return; db.desprendibles = db.desprendibles.filter(x => x.id !== el.dataset.id); ui.despId = null; save(); break;
+    case 'dc-add': { const d = curDesp(), c = {id:uid(), desc: el.dataset.c === 'Otro descuento' ? '' : el.dataset.c, dias:'', dev:0, ded:0}; d.conceptos.push(c); save(); setTimeout(() => document.querySelector(`[data-k="${c.id}${el.dataset.kind==='dev'?'v':'e'}"]`)?.focus(), 30); break; }
+    case 'dc-del': { const d = curDesp(); d.conceptos = d.conceptos.filter(x => x.id !== el.dataset.id); save(); break; }
+    case 'eg-add': m.egresos.push({id:uid(), concepto: el.dataset.c === 'Otro' ? '' : el.dataset.c, beneficiario:'', valor:0, estado:'pendiente', fecha:'', medio:''}); save(); break;
+    case 'eg-del': m.egresos = m.egresos.filter(x => x.id !== el.dataset.id); save(); break;
+    case 'eg-traer': { const st = statsMes(m), tiene = c => m.egresos.some(e => norm(e.concepto) === norm(c));
+      const items = [['Seguridad social (PILA)', st.cats['Seguridad social']], ['Restaurante (alimentación)', st.cats['Alimentación']], ['Combustible', st.cats['Combustible']], ['Administración', st.cats['Administración']]];
+      let n = 0; items.forEach(([c, v]) => { if (v > 0 && !tiene(c)){ m.egresos.push({id:uid(), concepto:c, beneficiario:'', valor:Math.round(v), estado:'pendiente', fecha:'', medio:''}); n++; } });
+      save(n ? `${n} pagos traídos de la cuenta` : 'No hay pagos nuevos para traer'); break; }
+    case 'mv-add': { const valor = parseMoney(document.getElementById('mv-valor').value); if (!valor){ alert('Escriba el valor.'); return; }
+      db.jose.movs.push({id:uid(), tipo:document.getElementById('mv-tipo').value, fecha:document.getElementById('mv-fecha').value || todayStr(), valor, mes:document.getElementById('mv-mes').value, medio:document.getElementById('mv-medio').value, nota:document.getElementById('mv-nota').value});
+      save('Movimiento registrado'); break; }
+    case 'mv-del': if (!confirm('¿Borrar este movimiento?')) return; db.jose.movs = db.jose.movs.filter(x => x.id !== el.dataset.id); save(); break;
+    case 'jose-inicial': { const v = prompt('Saldo inicial de la cuenta con José.\nNegativo = José le debe a Jeison. Positivo = Jeison le debe a José.', num(db.jose.inicial.valor)); if (v == null) return; db.jose.inicial.valor = parseMoney(v); save(); break; }
+    case 'cp-add': { const valor = parseMoney(document.getElementById('cp-valor').value); if (!valor){ alert('Escriba el valor.'); return; } const cu = document.getElementById('cp-cuota').value;
+      db.claudia.pagos.push({id:uid(), fecha:document.getElementById('cp-fecha').value || todayStr(), valor, cuota: cu ? +cu : null, nota:document.getElementById('cp-nota').value}); save('Pago de Claudia registrado'); break; }
+    case 'cp-rapido': { const n = +el.dataset.n, c = resumenClaudia().cuotas[n-1]; db.claudia.pagos.push({id:uid(), fecha:todayStr(), valor:db.claudia.plan.valor - c.pagado, cuota:n, nota:'', completa:true}); save(`Cuota ${n} pagada`); break; }
+    case 'cr-pago': { const c = db.creditos.find(x => x.id === el.dataset.id), id = c.id, valor = parseMoney(document.getElementById('cr-v-'+id).value); if (!valor){ alert('Escriba el valor.'); return; }
+      c.pagos.push({id:uid(), fecha:document.getElementById('cr-f-'+id).value || todayStr(), valor, nota:document.getElementById('cr-n-'+id).value || (c.pagador==='busetas'?'':'Pagado por Novexa')}); save('Cuota del crédito registrada'); break; }
+    case 'cr-del': { if (!confirm('¿Borrar este pago?')) return; const c = db.creditos.find(x => x.id === el.dataset.c); c.pagos = c.pagos.filter(x => x.id !== el.dataset.id); save(); break; }
+    case 'cp-del': if (!confirm('¿Borrar este pago?')) return; db.claudia.pagos = db.claudia.pagos.filter(x => x.id !== el.dataset.id); save(); break;
+    case 'condcfg-add': db.config.conductores.push({id:uid(), nombre:'', cc:'', cuenta:'', cargo:'CONDUCTOR', contrato:'OBRA LABOR', basico:1766300, bono:966300}); save(); break;
+    case 'condcfg-del': if (!confirm('¿Quitar este conductor de la lista?')) return; db.config.conductores = db.config.conductores.filter(x => x.id !== el.dataset.id); save(); break;
+    case 'st-rapido': ui.st.rapido = el.dataset.v; ui.st.desde = ''; ui.st.hasta = ''; break;
+    case 'st-open': ui.abiertos[el.dataset.mes] = !ui.abiertos[el.dataset.mes]; break;
+    case 'st-csv': exportCSV(); return;
+    case 'viejo-traer': { try { const msg = traerViejos(JSON.parse(localStorage.getItem(LS_OLD))); save(msg); alert(msg); } catch(err){ alert('No se pudo traer: ' + err.message); } break; }
+    case 'viejo-ignorar': db.meta.ignorarViejo = true; save(); break;
+    case 'backup': exportJSON(); return;
+    case 'primera-seed': if (!confirm('¿Empezar con los datos que venían del Excel?')) return; db = seedDB(); ui.primera = false; ui.mes = ultimoMes(); save('Datos del Excel subidos a la nube'); break;
+    case 'primera-local': try { db = fix(JSON.parse(localStorage.getItem(LS_KEY))); ui.primera = false; ui.mes = ultimoMes(); save('Datos de este navegador subidos a la nube'); } catch(err){ alert('No se pudieron leer: ' + err.message); return; } break;
+    case 'file-link': linkFile(); return;
+    case 'file-reconnect': reconnectFile(); return;
+    case 'reset': if (!confirm('¿Seguro? Se borrará todo y se cargarán los datos del Excel.') || !confirm('Última confirmación')) return; db = seedDB(); ui.mes = ultimoMes(); save('Datos restablecidos'); break;
+    case 'doc': openDoc(el.dataset.kind, el.dataset.id); return;
+    case 'exp': exportDoc(el.dataset.fmt); return;
+    case 'print': printDoc(); return;
+    case 'modal-close': case 'modal-bg': document.getElementById('modal').innerHTML = ''; return;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('input.i') && e.target.dataset.act) e.target.blur();
+  if (e.key === 'Escape') document.getElementById('modal').innerHTML = '';
+});
+/* Tooltip de gráficas */
+const tip = document.getElementById('tip');
+document.addEventListener('mousemove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t){ tip.style.display = 'none'; return; } tip.textContent = t.dataset.tip; tip.style.display = 'block'; tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+function exportCSV(){
+  const rows = filasStats().slice().reverse();
+  const lines = [['Mes','Ingresos','Egresos','Pago conductores','Alimentacion','Parte Jose','Ganancia Jeison','Origen','Busetas'].join(';')];
+  rows.forEach(r => lines.push([r.mes, Math.round(r.ingresos), Math.round(r.egresos), Math.round(r.conductores), Math.round(r.alim), Math.round(r.socio), Math.round(r.gan), r.real?'Detallada':'GENERAL', r.buses.map(b => `${b.placa}:${Math.round(b.gan)}`).join(' | ')].join(';')));
+  downloadBlob(new Blob(['﻿' + lines.join('\n')], {type:'text/csv;charset=utf-8'}), `historial_busetas_${todayStr()}.csv`);
+}
+
+/* ============ Inicio ============ */
+document.getElementById('logoTop').innerHTML = logoSVG(30, true);
+/* La app arranca cuando Firebase confirma quién entró (ver módulo al final) */
+window.iniciarCuentas = function(rol, json){
+  window.ROL = rol;
+  document.body.classList.toggle('ro', rol !== 'admin');
+  ui.primera = false; ui.vacio = false;
+  if (json){ db = fix(JSON.parse(json)); }
+  else { db = seedDB(); if (rol === 'admin') ui.primera = true; else ui.vacio = true; }
+  ui.mes = ultimoMes();
+  render();
+};
+window.actualizarRemoto = function(json){
+  db = fix(JSON.parse(json)); ui.primera = false; ui.vacio = false;
+  if (!db.meses[ui.mes] && !ui.mes) ui.mes = ultimoMes();
+  render(); toast('Datos actualizados desde otro dispositivo');
+};
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js';
+
+const FB_CONFIG = {
+  apiKey: "AIzaSyDOM59kJws0yGEoap1xop3v-yP2PIK9S18",
+  authDomain: "proyecto-busetas.firebaseapp.com",
+  projectId: "proyecto-busetas",
+  storageBucket: "proyecto-busetas.firebasestorage.app",
+  messagingSenderId: "513825979284",
+  appId: "1:513825979284:web:ba58cc234b7f594de52d81"
+};
+const DOMINIO = 'busetas-jb.app';
+const app = initializeApp(FB_CONFIG), auth = getAuth(app);
+let fs;
+try { fs = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})}); }
+catch (e) { fs = initializeFirestore(app, {}); }
+const REF = doc(fs, 'cuentas', 'principal');
+const $ = id => document.getElementById(id);
+const norm = s => String(s || '').trim().toLowerCase();
+const hoyCol = () => new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+const estado = t => { $('savedState').textContent = t; };
+
+/* ---------- Guardado en la nube ---------- */
+const miId = Math.random().toString(36).slice(2, 10);
+let email = '', pendiente = null, timer = null, escribiendo = 0, respaldoHoy = '', unsub = null;
+window.NUBE = { ultimo: null, tamano: 0, error: '', guardar(d){ pendiente = d; estado('· guardando…'); clearTimeout(timer); timer = setTimeout(subir, 700); } };
+async function subir(){
+  const d = pendiente; if (!d) return; pendiente = null;
+  d.meta.cliente = miId;
+  const json = JSON.stringify(d), antes = NUBE.ultimo;
+  NUBE.tamano = json.length;
+  if (json.length > 1000000){ NUBE.error = 'Los datos superan 1 MB y la nube no los acepta en un solo documento. No se guardó el último cambio.'; estado('· ⚠ no se pudo guardar'); render(); return; }
+  NUBE.ultimo = json; escribiendo++;
+  const payload = { data: json, actualizado: serverTimestamp(), por: email };
+  const tareas = [setDoc(REF, payload)];
+  const h = hoyCol();
+  if (respaldoHoy !== h){   // copia diaria = cómo estaban los datos antes del primer cambio del día
+    respaldoHoy = h;
+    tareas.push(setDoc(doc(fs, 'cuentas_respaldos', h), { data: antes || json, actualizado: serverTimestamp(), por: email }));
+  }
+  const lento = setTimeout(() => estado('· sin señal: se sube solo al volver la conexión'), 4000);
+  try { await Promise.all(tareas); NUBE.error = ''; estado('· guardado en la nube ✓'); }
+  catch (e) { NUBE.error = 'No se pudo guardar en la nube: ' + (e.code || e.message); estado('· ⚠ error al guardar'); render(); }
+  finally { clearTimeout(lento); escribiendo--; }
+}
+window.addEventListener('beforeunload', e => { if (pendiente || escribiendo){ subir(); e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Ingreso ---------- */
+$('lGoogle').addEventListener('click', async () => {
+  const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, prov); }
+  catch (err) {
+    if (/popup-blocked|operation-not-supported/.test(err.code || '')) signInWithRedirect(auth, prov);
+    else if (err.code !== 'auth/popup-closed-by-user') $('lErr').textContent = err.code === 'auth/unauthorized-domain' ? 'Falta autorizar este dominio en Firebase (Authentication → Configuración → Dominios autorizados).' : 'No se pudo entrar: ' + (err.code || err.message);
+  }
+});
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  let u = $('lUser').value.trim().toLowerCase(); if (u && !u.includes('@')) u += '@' + DOMINIO;
+  try { await signInWithEmailAndPassword(auth, u, $('lPass').value); }
+  catch (err) { $('lErr').textContent = 'Usuario o contraseña incorrectos.'; }
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-act="salir"]')) signOut(auth); });
+
+onAuthStateChanged(auth, async u => {
+  if (unsub){ unsub(); unsub = null; }
+  if (!u){ $('login').style.display = 'flex'; $('usr').innerHTML = ''; $('main').innerHTML = ''; return; }
+  $('login').style.display = 'none';
+  email = norm(u.email);
+  $('main').innerHTML = '<div class="card empty">Cargando cuentas…</div>';
+  let rol;
+  try {
+    const s = await getDoc(doc(fs, 'config', 'acceso'));
+    if (!s.exists()){
+      await setDoc(doc(fs, 'config', 'acceso'), { admins: [email], lectores: [], conductores: [], nombres: { [email]: u.displayName || 'Administrador' }, placas: ['SYS969', 'SMA172'] });
+      rol = 'admin';
+    } else {
+      const a = s.data();
+      rol = (a.lectores || []).map(norm).includes(email) ? 'lector' : (a.conductores || []).map(norm).includes(email) ? 'conductor' : 'admin';
+    }
+  } catch (err) {
+    $('main').innerHTML = err.code === 'permission-denied'
+      ? `<div class="card empty"><h2>Sin acceso</h2><p class="muted">La cuenta <b>${esc(u.email)}</b> no tiene permiso para ver las cuentas.</p><button class="btn" data-act="salir">Salir</button></div>`
+      : `<div class="card empty"><p>No se pudo conectar con la nube (${esc(err.code || err.message)}).</p><button class="btn" onclick="location.reload()">Reintentar</button></div>`;
+    return;
+  }
+  $('usr').innerHTML = `<span>${esc(u.displayName || u.email)}${rol === 'lector' ? ' · solo lectura' : ''}</span><button class="hbtn" data-act="salir">Salir</button>`;
+  if (rol === 'conductor'){
+    $('main').innerHTML = `<div class="card empty"><h2>Solo inspecciones</h2><p class="muted">Su usuario solo tiene acceso a las inspecciones.</p><a class="btn pri" href="inspecciones.html">Ir a inspecciones</a></div>`;
+    return;
+  }
+  let json = null;
+  try { const s = await getDoc(REF); if (s.exists()) json = s.data().data; }
+  catch (err) { $('main').innerHTML = `<div class="card empty"><p>No se pudieron leer las cuentas (${esc(err.code || err.message)}).</p></div>`; return; }
+  NUBE.ultimo = json; NUBE.tamano = json ? json.length : 0;
+  estado(json ? '· en la nube ✓' : '');
+  iniciarCuentas(rol, json);
+  // Cambios hechos desde otro dispositivo (el celular, el PC…)
+  unsub = onSnapshot(REF, snap => {
+    if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+    const j = snap.data().data;
+    if (j === NUBE.ultimo || pendiente || escribiendo) return;
+    NUBE.ultimo = j; NUBE.tamano = j.length; actualizarRemoto(j);
+  });
+});
+</script>
+</body>
+</html>
