@@ -139,6 +139,27 @@ tr.virt td{background:#faf8f2;font-size:13.5px;color:#4b514c}
 .doc .sec{font-weight:700;font-size:13px;margin:16px 0 4px;color:#1f6b47;text-transform:uppercase;letter-spacing:.4px}
 .doc .sello{display:inline-block;border:2px solid #1f6b47;color:#1f6b47;font-weight:700;padding:3px 10px;border-radius:6px;transform:rotate(-4deg);margin-top:10px;letter-spacing:1px}
 #stage{position:fixed;left:-12000px;top:0}
+/* Cuenta José */
+.jhero{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-radius:var(--r);padding:16px 18px;margin-bottom:14px;border:1px solid var(--line);background:var(--card)}
+.jhero .jl{font-size:13px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.jhero .jv{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.jhero.debe{background:var(--warn-soft);border-color:#f1cf9b;color:#7a3e06}
+.jhero.leDeben{background:var(--blue-soft);border-color:#c6d6e8;color:#1c3f5f}
+.jhero.ok{background:var(--accent-soft);border-color:#b7d9c4;color:var(--accent)}
+.jeq div{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.jeq b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.jeq .neg{color:var(--bad)}
+.jeq .tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:2px;font-weight:700;font-size:15.5px}
+.jtipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.jt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 8px;cursor:pointer;font-weight:600;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.jt span{font-size:22px}
+.jt.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.jprev{background:var(--soft);border-radius:9px;padding:9px 12px;margin:12px 0;font-size:14px}
+.jprev .debe,.jmov .debe{color:#9a4a07} .jprev .leDeben,.jmov .leDeben{color:var(--blue)} .jprev .ok,.jmov .ok{color:var(--accent)}
+.jmov{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.jmov:last-child{border-bottom:0}
+.jmov .ic2{width:32px;height:32px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:0 0 32px}
+body.ro main #jform,body.ro main [data-act^="jose-pagar"]{display:none !important}
 /* Nube / ingreso */
 #login{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
 #login .lbox{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:380px;width:100%;padding:24px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.06)}
@@ -891,33 +912,89 @@ function conductorHistCard(){
 }
 
 /* ---------- Cuenta José ---------- */
+const JT = {
+  pago:    {ic:'💸', t:'Le pagué a José',          h:'Pago de lo que le toca a José por las busetas. <b>Baja</b> lo que Jeison le debe.'},
+  prestamo:{ic:'🤝', t:'Le presté / adelanté',     h:'Plata que Jeison le dio a José aparte de su liquidación. Se le <b>descuenta</b> a José.'},
+  abono:   {ic:'↩️', t:'José me devolvió',         h:'José le pagó o le devolvió plata a Jeison. <b>Sube</b> lo que Jeison le debe a José (o baja lo que José debe).'},
+  ajuste:  {ic:'➕', t:'Ajuste a favor de José',   h:'Corrección que <b>suma</b> a favor de José.'},
+  ajusteN: {ic:'➖', t:'Ajuste en contra de José', h:'Corrección que <b>resta</b> a José.'}
+};
+function joseResumen(){
+  const jl = joseLedger();
+  const meses = Object.keys(db.meses).sort().map(k => { const r = calcJose(db.meses[k]); if (!r.items.length || Math.abs(r.total) < 1 && !r.items.some(i => Math.abs(i.valor) >= 1)) return null;
+    const pagos = db.jose.movs.filter(mv => mv.tipo === 'pago' && mv.mes === k), pagado = sum(pagos, p => p.valor), falta = r.total - pagado;
+    const estado = r.total < 0 ? 'perdida' : falta <= 1 ? 'pagado' : pagado > 0 ? 'parcial' : 'pendiente';
+    return {k, r, pagos, pagado, falta, estado}; }).filter(Boolean);
+  const tot = t => sum(db.jose.movs.filter(m => m.tipo === t), m => m.valor);
+  return {jl, meses, ini: +db.jose.inicial.valor || 0, liq: sum(meses, x => x.r.total), pag: tot('pago'), pre: tot('prestamo'), abo: tot('abono'), aj: tot('ajuste') - tot('ajusteN')};
+}
+const jNombre = () => (db.config.joseNombre || 'José').split(' ')[0];
+const jJefe = () => { const n = (db.config.empleador.nombre || 'Jeison').split(' ')[0].toLowerCase(); return n.charAt(0).toUpperCase() + n.slice(1); };
+function saldoClaro(s){ const J = jNombre(), Y = jJefe();
+  return Math.abs(s) < 1 ? {t:'Están a paz y salvo', c:'ok', v:'$ 0'} : s > 0 ? {t:`${Y} le debe a ${J}`, c:'debe', v:money(s)} : {t:`${J} le debe a ${Y}`, c:'leDeben', v:money(-s)}; }
+function jPrev(){
+  const f = ui.jf, v = parseMoney(f.valor), s0 = joseLedger().saldo;
+  if (!v) return `<span class="muted">Escriba el valor para ver cómo queda la cuenta.</span>`;
+  const s1 = s0 + (MOV_TIPOS[f.tipo].s * v), a = saldoClaro(s0), b = saldoClaro(s1);
+  return `Ahora: <b>${a.t} ${a.v}</b> → después de guardar: <b class="${b.c}">${b.t} ${b.v}</b>`;
+}
 function viewJose(){
-  const J = db.config.joseNombre, m = db.meses[ui.mes], jl = joseLedger();
-  let h = `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Cuenta con ${esc(J)}</h2>${docBtn('jose')}</div>
-  <div class="kpis"><div class="kpi ${jl.saldo>=0?'':'bad'}"><div class="l">Saldo de la cuenta corriente</div><div class="v" style="font-size:18px">${saldoTxt(jl.saldo)}</div></div>
-    ${m ? `<div class="kpi"><div class="l">Liquidación ${mesLabel(ui.mes)}</div><div class="v">${money(calcJose(m).total)}</div></div>` : ''}</div>`;
-  if (m){ const r = calcJose(m);
-    h += `<div class="split"><div class="card"><h3>Liquidación de ${mesLabel(ui.mes)}</h3>
-      ${r.items.length ? `<table><tbody>${r.items.map(i => `<tr><td>${esc(i.label)}<div class="small muted">${i.det}</div></td><td class="n"><b style="color:${i.valor<0?'var(--bad)':'inherit'}">${money(i.valor)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td>Total a favor de José este mes</td><td class="n">${money(r.total)}</td></tr></tfoot></table>
-      <p class="small muted">Un valor negativo significa que la buseta en sociedad dio pérdida y a José le toca asumir su parte.</p>` : `<p class="muted small">Ninguna buseta de este mes está a nombre de ${esc(J)}.</p>`}</div>
-      <div class="card"><h3>Registrar movimiento</h3>
-      <div class="fgrid">
-        <label class="f"><span>Tipo</span><select class="i" id="mv-tipo">${Object.entries(MOV_TIPOS).map(([k,v]) => `<option value="${k}">${v.t}</option>`).join('')}</select></label>
-        <label class="f"><span>Fecha</span><input type="date" class="i" id="mv-fecha" value="${todayStr()}"></label>
-        <label class="f"><span>Valor</span><input class="i num" id="mv-valor" inputmode="decimal" value="${jl.saldo>0?num(jl.saldo):''}"></label>
-        <label class="f"><span>Corresponde a la cuenta de</span><input type="month" class="i" id="mv-mes" value="${ui.mes}"></label>
-        <label class="f"><span>Medio</span><input class="i" list="dl-medio" id="mv-medio"></label>
-        <label class="f"><span>Nota</span><input class="i" id="mv-nota"></label></div>
-      <button class="btn pri" data-act="mv-add">Registrar</button>
-      <p class="small muted" style="margin-top:8px">Los pagos y préstamos a José salen en el libro de caja. La liquidación de cada mes entra sola a la cuenta.</p></div></div>`; }
-  h += `<div class="card"><h3>Cuenta corriente (todos los movimientos)</h3>
-    <div class="tw"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Detalle</th><th class="n">A favor de José</th><th class="n">En contra de José</th><th class="n">Saldo</th><th></th></tr></thead><tbody>
-    ${jl.ev.slice().reverse().map(e => `<tr><td class="nowrap">${fechaCorta(e.fecha)}</td><td><b>${esc(e.desc)}</b>${e.mes?` <span class="tag">${mesShort(e.mes)}</span>`:''}</td><td class="small">${esc(e.nota||'')}${e.medio?` · ${esc(e.medio)}`:''}</td>
-      <td class="n">${e.valor>0?money(e.valor):''}</td><td class="n">${e.valor<0?money(-e.valor):''}</td><td class="n"><b style="color:${e.saldo<0?'var(--bad)':'inherit'}">${money(e.saldo)}</b></td>
-      <td>${e.id?`<button class="x" data-act="mv-del" data-id="${e.id}">×</button>`:e.tipo==='inicial'?'<button class="chip" data-act="jose-inicial">Editar</button>':''}</td></tr>`).join('')}
+  const R = joseResumen(), jl = R.jl, J = jNombre(), Y = jJefe(), sc = saldoClaro(jl.saldo);
+  const pend = R.meses.filter(x => x.estado === 'pendiente' || x.estado === 'parcial');
+  if (!ui.jf) ui.jf = {tipo:'pago', valor:'', fecha:todayStr(), mes:'', medio:'', nota:''};
+  const f = ui.jf; if (f.tipo === 'pago' && !f.mes) f.mes = pend.length ? pend[0].k : ui.mes;
+  ui.jAbierto ||= {};
+  const EST = {pagado:['g','✓ Pagado'], parcial:['w','Pago parcial'], pendiente:['b','Pendiente'], perdida:['bl','Pérdida (asume José)']};
+  let h = `<div class="row between" style="margin-bottom:8px"><h2 style="margin:0">Cuenta con ${esc(db.config.joseNombre)}</h2>${docBtn('jose')}</div>
+  <div class="jhero ${sc.c}"><div><div class="jl">${sc.t}</div><div class="jv">${sc.v}</div>
+    <div class="small" style="opacity:.85">Sumando todos los meses, pagos, préstamos y devoluciones.</div></div>
+    ${jl.saldo > 1 ? `<button class="btn pri" data-act="jose-pagar-todo">💸 Registrar pago a ${esc(J)}</button>` : ''}</div>
+  <div class="card"><h3>¿De dónde sale ese saldo?</h3>
+    <div class="jeq">
+      ${R.ini ? `<div><span>Saldo inicial (antes de usar la app)</span><b class="${R.ini<0?'neg':''}">${money(R.ini)}</b></div>` : ''}
+      <div><span>➕ Lo que le ha tocado a ${esc(J)} por las busetas</span><b>${money(R.liq)}</b></div>
+      <div><span>➖ Lo que ${esc(Y)} ya le pagó</span><b>${money(-R.pag)}</b></div>
+      ${R.pre ? `<div><span>➖ Préstamos / adelantos a ${esc(J)}</span><b>${money(-R.pre)}</b></div>` : ''}
+      ${R.abo ? `<div><span>➕ Lo que ${esc(J)} ha devuelto</span><b>${money(R.abo)}</b></div>` : ''}
+      ${R.aj ? `<div><span>Ajustes</span><b>${money(R.aj)}</b></div>` : ''}
+      <div class="tot"><span>= ${sc.t}</span><b>${sc.v}</b></div></div></div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Mes a mes</h3><span class="small muted">Toque un mes para ver de dónde sale</span></div>
+    <div class="tw"><table style="margin-top:8px"><thead><tr><th>Mes</th><th class="n">Le tocó a ${esc(J)}</th><th class="n">Pagado</th><th class="n">Falta</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${R.meses.slice().reverse().map(x => `<tr class="li ${x.k===ui.mes?'on':''}" data-act="jose-mes-det" data-mes="${x.k}"><td><b>${mesLabel(x.k)}</b></td><td class="n">${money(x.r.total)}</td><td class="n">${x.pagado?money(x.pagado):'—'}</td><td class="n"><b>${x.estado==='pagado'||x.estado==='perdida'?'—':money(x.falta)}</b></td><td><span class="tag ${EST[x.estado][0]}">${EST[x.estado][1]}</span></td>
+      <td class="right">${x.estado==='pendiente'||x.estado==='parcial' ? `<button class="btn sm pri" data-act="jose-pagar-mes" data-mes="${x.k}">Pagar</button>` : ''}</td></tr>
+      ${ui.jAbierto[x.k] ? `<tr><td colspan="6" style="background:#faf8f2"><div class="small">${x.r.items.map(i => `<div style="padding:3px 0"><b>${esc(i.label)}:</b> ${money(i.valor)}<div class="muted">${i.det}</div></div>`).join('')}
+        ${x.pagos.length ? `<div style="margin-top:4px"><b>Pagos:</b> ${x.pagos.map(p => `${fechaCorta(p.fecha)} ${money(p.valor)}${p.medio?' ('+esc(p.medio)+')':''}`).join(' · ')}</div>` : ''}
+        <button class="btn sm" style="margin-top:6px" data-act="ir-mes" data-mes="${x.k}" data-tab="mes">Ver la cuenta de ${mesLabel(x.k)}</button></div></td></tr>` : ''}`).join('') || `<tr><td colspan="6" class="muted">Todavía no hay meses con busetas a nombre de ${esc(J)}.</td></tr>`}
     </tbody></table></div>
-    <p class="small muted">Saldo positivo = Jeison le debe a José. Saldo negativo = José le debe a Jeison.</p></div>`;
-  return h + medioList();
+    <p class="small muted">Si un mes sale negativo es porque la buseta en sociedad dio pérdida y a ${esc(J)} le toca asumir su parte.</p></div>
+  <div class="card" id="jform"><h3>Registrar un movimiento</h3>
+    <div class="jtipos">${Object.entries(JT).map(([k, v]) => `<button class="jt ${f.tipo===k?'on':''}" data-act="jt" data-t="${k}"><span>${v.ic}</span>${v.t}</button>`).join('')}</div>
+    <p class="small" style="margin:8px 0 10px">${JT[f.tipo].h}</p>
+    <div class="fgrid">
+      <label class="f"><span>Valor</span><input class="i num" data-act="jf" data-f="valor" inputmode="decimal" value="${esc(f.valor)}" placeholder="$ 0" style="font-size:18px;font-weight:700"></label>
+      <label class="f"><span>Fecha</span><input type="date" class="i" data-act="jf" data-f="fecha" value="${f.fecha}"></label>
+      ${f.tipo === 'pago' ? `<label class="f"><span>¿De qué mes es este pago?</span><select class="i" data-act="jf" data-f="mes">
+        ${R.meses.slice().reverse().map(x => `<option value="${x.k}" ${f.mes===x.k?'selected':''}>${mesLabel(x.k)}${x.estado==='pendiente'||x.estado==='parcial'?` — falta ${money(x.falta)}`:x.estado==='pagado'?' — ya pagado':''}</option>`).join('')}
+        <option value="" ${f.mes===''?'selected':''}>Ningún mes en particular</option></select></label>` : ''}</div>
+    <div class="small muted" style="margin:2px 0 5px;text-transform:uppercase;font-size:11px;letter-spacing:.3px">Medio</div>
+    <div class="row" style="gap:6px">${MEDIOS.map(md => `<button class="chip ${f.medio===md?'on':''}" data-act="jmedio" data-m="${md}">${md}</button>`).join('')}</div>
+    <label class="f" style="margin-top:10px"><span>Nota (opcional)</span><input class="i" data-act="jf" data-f="nota" value="${esc(f.nota)}" placeholder="Ej: consignación Nequi, adelanto para repuesto…"></label>
+    <div class="jprev" id="jprev">${jPrev()}</div>
+    <button class="btn pri" data-act="jose-guardar" style="font-size:15px;padding:9px 20px">✓ Guardar movimiento</button></div>
+  <div class="card"><h3>Historial de la cuenta</h3>
+    ${jl.ev.slice().reverse().map(e => { const v = Math.abs(e.valor), a = saldoClaro(e.saldo);
+      const txt = e.tipo === 'liq' ? (e.valor >= 0 ? `Liquidación de ${mesLabel(e.mes)}: a ${esc(J)} le tocaron <b>${money(v)}</b>` : `Liquidación de ${mesLabel(e.mes)}: pérdida, ${esc(J)} asume <b>${money(v)}</b>`)
+        : e.tipo === 'inicial' ? `Saldo inicial: <b>${saldoClaro(e.valor).t} ${saldoClaro(e.valor).v}</b>`
+        : e.tipo === 'pago' ? `${esc(Y)} le pagó a ${esc(J)} <b>${money(v)}</b>${e.mes?` (cuenta de ${mesLabel(e.mes).toLowerCase()})`:''}`
+        : e.tipo === 'prestamo' ? `${esc(Y)} le prestó / adelantó a ${esc(J)} <b>${money(v)}</b>`
+        : e.tipo === 'abono' ? `${esc(J)} le devolvió a ${esc(Y)} <b>${money(v)}</b>` : `${esc(e.desc)}: <b>${money(v)}</b>`;
+      const ic = {liq:'📊', inicial:'📌', pago:'💸', prestamo:'🤝', abono:'↩️', ajuste:'➕', ajusteN:'➖'}[e.tipo] || '•';
+      return `<div class="jmov"><div class="ic2">${ic}</div><div style="flex:1;min-width:0"><div>${txt}</div>
+        <div class="small muted">${fechaCorta(e.fecha)}${e.medio?' · '+esc(e.medio):''}${e.nota && e.tipo!=='liq'?' · '+esc(e.nota):''}</div></div>
+        <div class="right small nowrap"><span class="muted">Quedó</span><br><b class="${a.c}">${a.t === 'Están a paz y salvo' ? 'Paz y salvo' : (e.saldo>0?`${esc(Y)} debe `:`${esc(J)} debe `) + a.v}</b></div>
+        <div style="width:58px;text-align:right">${e.id?`<button class="x" data-act="mv-del" data-id="${e.id}" title="Borrar">×</button>`:e.tipo==='inicial'?'<button class="chip" data-act="jose-inicial">Editar</button>':''}</div></div>`; }).join('')}
+  </div>`;
+  return h;
 }
 
 /* ---------- Claudia ---------- */
@@ -1145,13 +1222,23 @@ function docResumen(m, k){
   ${m.notas?`<div class="obs">${esc(m.notas)}</div>`:''}${docFoot()}</div>`;
 }
 function docJose(){
-  const J = db.config.joseNombre, m = db.meses[ui.mes], r = m ? calcJose(m) : {items:[], total:0}, jl = joseLedger();
-  return `<div class="doc">${docHeader(`CUENTA ${esc(J.toUpperCase())}`, `Corte ${fechaLarga(todayStr())}`)}
-  ${r.items.length ? `<div class="sec">Liquidación de ${mesLabel(ui.mes)}</div><table><tbody>${r.items.map(i => `<tr><td>${esc(i.label)}<div style="font-size:11px;color:#666">${i.det}</div></td><td class="n">${money(i.valor)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total del mes</td><td class="n">${money(r.total)}</td></tr></tfoot></table>` : ''}
-  <div class="sec">Cuenta corriente</div><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class="n">A favor</th><th class="n">En contra</th><th class="n">Saldo</th></tr></thead><tbody>
-  ${jl.ev.map(e => `<tr><td>${fechaCorta(e.fecha)}</td><td>${esc(e.desc)}${e.nota?`<div style="font-size:11px;color:#666">${esc(e.nota)}</div>`:''}</td><td class="n">${e.valor>0?money(e.valor):''}</td><td class="n">${e.valor<0?money(-e.valor):''}</td><td class="n">${money(e.saldo)}</td></tr>`).join('')}</tbody></table>
-  <div class="neto"><div>${saldoTxt(jl.saldo).toUpperCase()}</div></div>
-  <div class="firmas"><div>${esc(db.config.empleador.nombre)}</div><div>${esc(J)}</div></div>${docFoot()}</div>`;
+  const R = joseResumen(), jl = R.jl, J = jNombre(), Y = jJefe(), sc = saldoClaro(jl.saldo);
+  return `<div class="doc">${docHeader(`CUENTA ${esc(db.config.joseNombre.toUpperCase())}`, `Corte ${fechaLarga(todayStr())}`)}
+  <div class="neto" style="justify-content:flex-start;margin:0 0 10px"><div>${sc.t.toUpperCase()}: ${sc.v}</div></div>
+  <div class="sec">Resumen</div><table><tbody>
+    ${R.ini ? `<tr><td>Saldo inicial</td><td class="n">${money(R.ini)}</td></tr>` : ''}
+    <tr><td>(+) Le ha tocado a ${esc(J)} por las busetas</td><td class="n">${money(R.liq)}</td></tr>
+    <tr><td>(−) Pagado por ${esc(Y)}</td><td class="n">${money(-R.pag)}</td></tr>
+    ${R.pre ? `<tr><td>(−) Préstamos / adelantos</td><td class="n">${money(-R.pre)}</td></tr>` : ''}
+    ${R.abo ? `<tr><td>(+) Devuelto por ${esc(J)}</td><td class="n">${money(R.abo)}</td></tr>` : ''}
+    ${R.aj ? `<tr><td>Ajustes</td><td class="n">${money(R.aj)}</td></tr>` : ''}
+  </tbody><tfoot><tr><td>${sc.t}</td><td class="n">${sc.v}</td></tr></tfoot></table>
+  <div class="sec">Mes a mes</div><table><thead><tr><th>Mes</th><th class="n">Le tocó</th><th class="n">Pagado</th><th class="n">Falta</th></tr></thead><tbody>
+  ${R.meses.map(x => `<tr><td>${mesLabel(x.k)}</td><td class="n">${money(x.r.total)}</td><td class="n">${money(x.pagado)}</td><td class="n">${x.estado==='pagado'||x.estado==='perdida'?'—':money(x.falta)}</td></tr>`).join('')}</tbody></table>
+  <div class="sec">Movimientos</div><table><thead><tr><th>Fecha</th><th>Movimiento</th><th class="n">Valor</th><th class="n">Saldo</th></tr></thead><tbody>
+  ${jl.ev.map(e => `<tr><td>${fechaCorta(e.fecha)}</td><td>${esc(e.tipo==='liq'?'Liquidación '+mesLabel(e.mes):e.desc)}${e.nota&&e.tipo!=='liq'?`<div style="font-size:11px;color:#666">${esc(e.nota)}</div>`:''}</td><td class="n">${money(e.valor)}</td><td class="n">${money(e.saldo)}</td></tr>`).join('')}</tbody></table>
+  <div style="font-size:11px;color:#666;margin-top:6px">Saldo positivo = ${esc(Y)} le debe a ${esc(J)}. Saldo negativo = ${esc(J)} le debe a ${esc(Y)}.</div>
+  <div class="firmas"><div>${esc(db.config.empleador.nombre)}</div><div>${esc(db.config.joseNombre)}</div></div>${docFoot()}</div>`;
 }
 function docDesp(d){
   const t = despTot(d);
@@ -1279,6 +1366,7 @@ document.addEventListener('change', e => {
     case 'cfg-field': setPath(db.config, f, parseField(f, v)); break;
     case 'condcfg-field': { const c = db.config.conductores.find(x => x.id === el.dataset.id); c[f] = parseField(f, v); break; }
     case 'traz-cond': ui.trazCond = v; setTimeout(render, 0); return;
+    case 'jf': ui.jf[el.dataset.f] = v; return;
     case 'st-field': ui.st[f] = v; if (f !== 'q') ui.st.rapido = ''; setTimeout(render, 0); return;
     case 'import': if (el.files[0]) importJSON(el.files[0]); return;
     default: return;
@@ -1288,6 +1376,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const a = e.target.dataset.act;
   if (a === 'desp-q'){ ui.despQ = e.target.value; render(); }
+  if (a === 'jf'){ ui.jf[e.target.dataset.f] = e.target.value; const p = document.getElementById('jprev'); if (p) p.innerHTML = jPrev(); }
   if (a === 'st-field' && e.target.dataset.field === 'q'){ ui.st.q = e.target.value; render(); }
 });
 document.getElementById('mesPick').addEventListener('change', e => { if (e.target.value){ ui.mes = e.target.value; render(); } });
@@ -1340,6 +1429,17 @@ document.addEventListener('click', e => {
     case 'mv-add': { const valor = parseMoney(document.getElementById('mv-valor').value); if (!valor){ alert('Escriba el valor.'); return; }
       db.jose.movs.push({id:uid(), tipo:document.getElementById('mv-tipo').value, fecha:document.getElementById('mv-fecha').value || todayStr(), valor, mes:document.getElementById('mv-mes').value, medio:document.getElementById('mv-medio').value, nota:document.getElementById('mv-nota').value});
       save('Movimiento registrado'); break; }
+    case 'jt': ui.jf.tipo = el.dataset.t; if (ui.jf.tipo !== 'pago') ui.jf.mes = ''; break;
+    case 'jmedio': ui.jf.medio = ui.jf.medio === el.dataset.m ? '' : el.dataset.m; break;
+    case 'jose-mes-det': ui.jAbierto[el.dataset.mes] = !ui.jAbierto[el.dataset.mes]; break;
+    case 'jose-pagar-mes': case 'jose-pagar-todo': { const R = joseResumen(), x = R.meses.find(z => z.k === el.dataset.mes);
+      ui.jf = {...ui.jf, tipo:'pago', mes: x ? x.k : ((R.meses.find(z => z.estado === 'pendiente' || z.estado === 'parcial') || {}).k || ui.mes), valor: num(x ? x.falta : R.jl.saldo), fecha: todayStr()};
+      setTimeout(() => document.getElementById('jform')?.scrollIntoView({behavior:'smooth', block:'center'}), 60); break; }
+    case 'jose-guardar': { const f = ui.jf, valor = parseMoney(f.valor);
+      if (!(valor > 0)){ alert('Escriba el valor del movimiento.'); return; }
+      db.jose.movs.push({id:uid(), tipo:f.tipo, fecha:f.fecha || todayStr(), valor, mes: f.tipo === 'pago' ? f.mes : '', medio:f.medio, nota:f.nota});
+      ui.jf = {tipo:f.tipo, valor:'', fecha:todayStr(), mes:'', medio:f.medio, nota:''};
+      save(`${JT[f.tipo].t}: ${money(valor)} — guardado`); break; }
     case 'mv-del': if (!confirm('¿Borrar este movimiento?')) return; db.jose.movs = db.jose.movs.filter(x => x.id !== el.dataset.id); save(); break;
     case 'jose-inicial': { const v = prompt('Saldo inicial de la cuenta con José.\nNegativo = José le debe a Jeison. Positivo = Jeison le debe a José.', num(db.jose.inicial.valor)); if (v == null) return; db.jose.inicial.valor = parseMoney(v); save(); break; }
     case 'cp-add': { const valor = parseMoney(document.getElementById('cp-valor').value); if (!valor){ alert('Escriba el valor.'); return; } const cu = document.getElementById('cp-cuota').value;
